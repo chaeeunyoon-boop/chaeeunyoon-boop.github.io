@@ -1,0 +1,405 @@
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>COSRX GEO 모니터링 — AI 검색 인용 구조 관찰 (데모)</title>
+<meta name="description" content="COSRX 제품 3종과 경쟁 제품을 대상으로 영어 프롬프트 9개를 웹 검색해, 상위 결과 67건을 인용 레이어별로 분류한 미니 GEO 리포트.">
+<style>
+:root{
+  --bg:#f7f6f2; --card:#fff; --ink:#15181d; --muted:#6a7280; --line:#e6e2da;
+  --accent:#0f6f63; --warn:#b42318;
+  --mono:ui-monospace,SFMono-Regular,"SF Mono",Menlo,Consolas,monospace;
+}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:400 15px/1.6 -apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Pretendard","Malgun Gothic",sans-serif;
+     -webkit-font-smoothing:antialiased;letter-spacing:-.01em;word-break:keep-all}
+.wrap{max-width:1060px;margin:0 auto;padding:0 18px 72px}
+header.top{padding:34px 0 0}
+.eyebrow{font:600 11px/1 var(--mono);letter-spacing:.14em;color:var(--muted);text-transform:uppercase}
+h1{font-size:clamp(26px,4.6vw,38px);line-height:1.18;letter-spacing:-.035em;margin:12px 0 0;font-weight:800}
+h1 em{font-style:normal;color:var(--accent)}
+.sub{margin:10px 0 0;color:var(--muted);font-size:14.5px;max-width:62ch}
+.sub b{color:var(--ink);font-weight:600}
+
+.verdict{margin-top:22px;background:#12211f;color:#f4f6f5;border-radius:16px;padding:20px 22px}
+.verdict p{margin:0;font-size:clamp(15.5px,2.2vw,18px);line-height:1.55;font-weight:600;letter-spacing:-.02em}
+.verdict p em{font-style:normal;color:#7fe3cd}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+.chip{background:rgba(255,255,255,.09);border:1px solid rgba(255,255,255,.14);border-radius:999px;
+      padding:5px 11px;font-size:12.5px;color:#dfe7e5}
+.chip b{color:#fff;font-weight:700}
+
+.kpis{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin-top:14px}
+.kpi{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px 16px}
+.kpi .k{font:600 10.5px/1 var(--mono);letter-spacing:.1em;color:var(--muted);text-transform:uppercase}
+.kpi .v{font-size:clamp(21px,3.4vw,27px);font-weight:800;letter-spacing:-.03em;margin-top:8px;line-height:1.1}
+.kpi .v small{font-size:13px;font-weight:600;color:var(--muted);letter-spacing:0}
+.kpi .s{font-size:12.5px;color:var(--muted);margin-top:5px}
+.kpi.alert .v{color:var(--warn)}
+
+nav.tabs{display:flex;gap:6px;margin:26px 0 0;border-bottom:1px solid var(--line);overflow-x:auto;scrollbar-width:none}
+nav.tabs::-webkit-scrollbar{display:none}
+nav.tabs button{flex:0 0 auto;background:none;border:0;border-bottom:2px solid transparent;padding:11px 13px;
+  font:600 14px/1 inherit;color:var(--muted);cursor:pointer;white-space:nowrap}
+nav.tabs button[aria-selected="true"]{color:var(--ink);border-bottom-color:var(--ink)}
+.panel{padding-top:22px}
+.js .panel{display:none}
+.js .panel.on{display:block}
+
+h2{font-size:13px;font-weight:700;letter-spacing:.06em;margin:26px 0 10px;color:var(--muted);text-transform:uppercase}
+h2:first-child{margin-top:6px}
+
+/* layer map */
+.map{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:6px 18px 10px}
+.mrow{display:grid;grid-template-columns:1fr;gap:6px;padding:12px 0;border-bottom:1px dashed var(--line)}
+.mrow:last-child{border-bottom:0}
+.mhead{display:flex;justify-content:space-between;align-items:baseline;font-size:14px}
+.mhead span{color:var(--muted);font-size:12.5px}
+.stack{display:flex;height:9px;border-radius:5px;overflow:hidden;background:#eeeae2}
+.stack.sm{height:7px;margin:2px 0 12px}
+.stack span{display:block;height:100%}
+.mtop{font-size:12.5px;color:var(--muted)}
+.mtop b{color:var(--ink);font-weight:600}
+.legend{display:flex;flex-wrap:wrap;gap:6px 14px;margin:12px 0 0;font-size:12.5px;color:var(--muted)}
+.legend i{vertical-align:-1px}
+.dot{display:inline-block;width:8px;height:8px;border-radius:2px;margin-right:5px}
+
+/* filters */
+.filters{display:flex;flex-wrap:wrap;gap:7px;margin:16px 0 4px}
+.filters button{background:#fff;border:1px solid var(--line);border-radius:999px;padding:7px 13px;
+  font:600 13px/1 inherit;color:var(--muted);cursor:pointer}
+.filters button[aria-pressed="true"]{background:var(--ink);border-color:var(--ink);color:#fff}
+
+/* query cards */
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px}
+.q{padding:16px 18px 12px;margin-top:10px}
+.q header{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+.pid{font:700 11px/1 var(--mono);letter-spacing:.08em;color:#fff;background:var(--ink);
+     border-radius:5px;padding:5px 7px}
+code.prompt{font:600 13.5px/1.4 var(--mono);letter-spacing:-.01em;background:#f3f1ec;border-radius:6px;
+     padding:5px 8px;overflow-wrap:anywhere}
+.group{font-size:12px;color:var(--muted);border:1px solid var(--line);border-radius:999px;padding:3px 9px}
+.badge{margin-left:auto;font:600 11.5px/1 inherit;border-radius:999px;padding:5px 9px;white-space:nowrap}
+.badge.ok{background:#e8f4f0;color:#0b5a50}
+.badge.no{background:#f2f0eb;color:#7a7266}
+.read{margin:12px 0 10px;font-size:14px;line-height:1.6;color:#333a42}
+.results{list-style:none;margin:0;padding:0}
+.res{display:grid;grid-template-columns:18px minmax(0,1fr) auto;gap:3px 8px;padding:8px 0;
+     border-top:1px solid #f1eee8;font-size:13px;align-items:baseline}
+.res .rk{grid-column:1;grid-row:1;font:600 11px/1 var(--mono);color:#a8a29a}
+.res .dom{grid-column:2;grid-row:1;font-weight:600;overflow-wrap:anywhere}
+.res .tag{grid-column:3;grid-row:1;text-align:right;white-space:nowrap;font-size:11px;color:var(--muted)}
+.res .note{grid-column:2/4;grid-row:2;color:var(--muted);font-size:12.5px;line-height:1.45}
+.res.hit .dom{color:#0b5a50}
+.res.hit .dom::before{content:"●";font-size:7px;vertical-align:2px;margin-right:6px;color:#0b5a50}
+
+/* tables */
+.tblwrap{background:var(--card);border:1px solid var(--line);border-radius:16px;overflow:auto}
+table{border-collapse:collapse;width:100%;min-width:620px;font-size:13.5px}
+th,td{text-align:left;padding:11px 14px;border-bottom:1px solid #f1eee8;vertical-align:top}
+thead th{font:600 11px/1.3 var(--mono);letter-spacing:.06em;color:var(--muted);text-transform:uppercase;
+  background:#faf9f6;position:sticky;top:0}
+tbody tr:last-child td,tbody tr:last-child th{border-bottom:0}
+tbody th{font-weight:700;width:26%}
+td.num{white-space:nowrap;font-variant-numeric:tabular-nums}
+td.dim{color:var(--muted);font-size:12.5px}
+.note{margin:9px 2px 0;font-size:12.5px;color:var(--muted)}
+
+/* actions */
+.act{display:grid;grid-template-columns:auto 1fr;gap:14px;padding:18px;margin-top:10px}
+.anum{font:800 15px/1 var(--mono);color:#fff;background:var(--accent);border-radius:8px;padding:9px 10px;height:fit-content}
+.kicker{font:600 11px/1 var(--mono);letter-spacing:.1em;color:var(--muted);text-transform:uppercase}
+.act h3{margin:7px 0 0;font-size:17px;letter-spacing:-.02em;line-height:1.35}
+.act p{margin:8px 0 0;font-size:13.5px;color:#3a4149}
+.todos{margin:10px 0 0;padding-left:17px;font-size:13.5px}
+.todos li{margin:4px 0}
+.measure{margin-top:12px;padding-top:10px;border-top:1px dashed var(--line);font-size:12.5px;color:var(--muted)}
+.measure b{color:var(--ink)}
+
+.loop{display:grid;grid-template-columns:1fr;gap:8px;margin-top:10px}
+.loop div{background:#fff;border:1px solid var(--line);border-radius:12px;padding:12px 14px;font-size:13.5px}
+.loop b{display:block;font-size:12px;letter-spacing:.06em;color:var(--accent);margin-bottom:4px}
+
+footer{margin-top:34px;padding-top:16px;border-top:1px solid var(--line);font-size:12.5px;color:var(--muted)}
+footer p{margin:0 0 6px}
+footer b{color:var(--ink)}
+
+@media (min-width:720px){
+  .wrap{padding:0 26px 80px}
+  header.top{padding-top:52px}
+  .kpis{grid-template-columns:repeat(4,1fr)}
+  .mrow{grid-template-columns:150px 1fr auto;align-items:center;gap:16px}
+  .mhead{display:block}
+  .mhead span{display:block;margin-top:2px}
+  .mtop{text-align:right;white-space:nowrap}
+  .res{grid-template-columns:22px 190px 130px minmax(0,1fr);gap:0 12px;padding:7px 0}
+  .res .rk{grid-column:1;grid-row:1}
+  .res .dom{grid-column:2;grid-row:1}
+  .res .tag{grid-column:3;grid-row:1;font-size:11.5px}
+  .res .note{grid-column:4;grid-row:1;font-size:12.5px}
+  .loop{grid-template-columns:repeat(3,1fr)}
+  .q{padding:18px 20px 14px}
+}
+</style></head><body>
+<div class="wrap">
+
+<header class="top">
+  <div class="eyebrow">COSRX · GEO REPORT · 2026-12-01</div>
+  <h1>AI 검색은 <em>COSRX</em>를<br>어디서 인용하는가</h1>
+  <p class="sub">영문 프롬프트 <b>9개</b>(핵심 5 · 보조 4)로 웹 검색을 실행해 상위 결과 <b>67건</b>을 직접 분류했습니다.
+  기준일 2026-12-01, 비공개 데이터 없이 공개 검색 결과만 사용했습니다.</p>
+
+  <div class="verdict">
+    <p>구매를 결정하는 질문의 답은 이미 퍼블리셔와 성분 DB가 쓰고 있습니다.
+    cosrx.com은 <em>제품 질문에서만, 그것도 5위로</em> 등장합니다.</p>
+    <div class="chips">
+      <span class="chip">발견형 <b>퍼블리셔 54%</b></span>
+      <span class="chip">비교형 <b>성분DB 75%</b></span>
+      <span class="chip">원리·후기 <b>YouTube 73%</b></span>
+    </div>
+  </div>
+
+  <div class="kpis">
+    <div class="kpi"><div class="k">관찰 결과</div><div class="v">67<small>건 / 9쿼리</small></div>
+      <div class="s">쿼리당 상위 8개, 보조 1건은 3개</div></div>
+    <div class="kpi"><div class="k">고유 도메인</div><div class="v">48<small>개</small></div>
+      <div class="s">그중 브랜드 공식 도메인 2개</div></div>
+    <div class="kpi alert"><div class="k">cosrx.com 노출</div><div class="v">1<small>/9 쿼리</small></div>
+      <div class="s">유일한 노출도 5위 (P1)</div></div>
+    <div class="kpi alert"><div class="k">비교 쿼리 브랜드 공식</div><div class="v">0<small>/24건</small></div>
+      <div class="s">'vs' 질문 3개는 전부 제3자가 답변</div></div>
+  </div>
+</header>
+
+<nav class="tabs" role="tablist">
+  <button role="tab" data-tab="tab-prompts" aria-selected="true">프롬프트 관찰</button>
+  <button role="tab" data-tab="tab-products" aria-selected="false">제품 · 경쟁사</button>
+  <button role="tab" data-tab="tab-actions" aria-selected="false">인사이트 · 액션</button>
+</nav>
+
+<section class="panel on" id="tab-prompts" role="tabpanel">
+  <h2>쿼리 유형 → 인용 레이어</h2>
+  <div class="map">
+    
+      <div class="mrow">
+        <div class="mhead"><b>발견·구매</b><span>24건</span></div>
+        <div class="stack"><span style="width:54.17%;background:#334155" title="퍼블리셔 13건 (54%)"></span><span style="width:29.17%;background:#0f766e" title="리뷰·성분분석 7건 (29%)"></span><span style="width:4.17%;background:#b42318" title="브랜드 공식 1건 (4%)"></span><span style="width:12.50%;background:#1d4ed8" title="리테일 3건 (12%)"></span></div>
+        <div class="mtop"><i class="dot" style="background:#334155"></i><b>퍼블리셔</b> 54%</div>
+      </div>
+      <div class="mrow">
+        <div class="mhead"><b>문제·상황</b><span>8건</span></div>
+        <div class="stack"><span style="width:62.50%;background:#334155" title="퍼블리셔 5건 (62%)"></span><span style="width:12.50%;background:#0f766e" title="리뷰·성분분석 1건 (12%)"></span><span style="width:12.50%;background:#b42318" title="브랜드 공식 1건 (12%)"></span><span style="width:12.50%;background:#1d4ed8" title="리테일 1건 (12%)"></span></div>
+        <div class="mtop"><i class="dot" style="background:#334155"></i><b>퍼블리셔</b> 62%</div>
+      </div>
+      <div class="mrow">
+        <div class="mhead"><b>비교</b><span>24건</span></div>
+        <div class="stack"><span style="width:8.33%;background:#334155" title="퍼블리셔 2건 (8%)"></span><span style="width:12.50%;background:#0f766e" title="리뷰·성분분석 3건 (12%)"></span><span style="width:75.00%;background:#b45309" title="비교·성분DB 18건 (75%)"></span><span style="width:4.17%;background:#1d4ed8" title="리테일 1건 (4%)"></span></div>
+        <div class="mtop"><i class="dot" style="background:#b45309"></i><b>비교·성분DB</b> 75%</div>
+      </div>
+      <div class="mrow">
+        <div class="mhead"><b>원리·후기</b><span>11건</span></div>
+        <div class="stack"><span style="width:27.27%;background:#334155" title="퍼블리셔 3건 (27%)"></span><span style="width:72.73%;background:#6d28d9" title="영상 8건 (73%)"></span></div>
+        <div class="mtop"><i class="dot" style="background:#6d28d9"></i><b>영상</b> 73%</div>
+      </div>
+    <div class="legend"><span><i class="dot" style="background:#334155"></i>퍼블리셔</span><span><i class="dot" style="background:#0f766e"></i>리뷰·성분분석</span><span><i class="dot" style="background:#b45309"></i>비교·성분DB</span><span><i class="dot" style="background:#6d28d9"></i>영상</span><span><i class="dot" style="background:#b42318"></i>브랜드 공식</span><span><i class="dot" style="background:#1d4ed8"></i>리테일</span></div>
+  </div>
+
+  <div class="filters"><button data-filter="all" aria-pressed="true">전체 9개</button><button data-filter="발견·구매" aria-pressed="false">발견·구매</button><button data-filter="문제·상황" aria-pressed="false">문제·상황</button><button data-filter="비교" aria-pressed="false">비교</button><button data-filter="원리·후기" aria-pressed="false">원리·후기</button></div>
+
+  <div data-sect="core">
+    
+    <article class="card q" data-group="발견·구매">
+      <header>
+        <span class="pid">P1</span>
+        <code class="prompt">best snail mucin essence</code>
+        <span class="group">발견·구매</span>
+        <span class="badge ok">COSRX 확인 6/8</span>
+      </header>
+      <p class="read">Allure와 Vogue가 나란히 'Best Overall'을 COSRX Snail 96으로 지명. 같은 답을 6개 퍼블리셔가 반복하지만 링크는 각 매체로 향하고, 공식몰은 5위에 한 번.</p>
+      <div class="stack sm"><span style="width:75.00%;background:#334155" title="퍼블리셔 6건 (75%)"></span><span style="width:12.50%;background:#0f766e" title="리뷰·성분분석 1건 (12%)"></span><span style="width:12.50%;background:#b42318" title="브랜드 공식 1건 (12%)"></span></div>
+      <ol class="results"><li class="res hit"><span class="rk">1</span><span class="dom">allure.com</span><span class="tag"><i class="dot" style="background:#334155"></i>퍼블리셔</span><span class="note">Best Overall — COSRX Snail 96</span></li><li class="res hit"><span class="rk">2</span><span class="dom">vogue.com</span><span class="tag"><i class="dot" style="background:#334155"></i>퍼블리셔</span><span class="note">Best Overall — CosRx Snail 96</span></li><li class="res"><span class="rk">3</span><span class="dom">harpersbazaar.com</span><span class="tag"><i class="dot" style="background:#334155"></i>퍼블리셔</span><span class="note">한국 에센스 6종</span></li><li class="res"><span class="rk">4</span><span class="dom">marieclaire.com</span><span class="tag"><i class="dot" style="background:#334155"></i>퍼블리셔</span><span class="note">스네일 뮤신 10종</span></li><li class="res hit"><span class="rk">5</span><span class="dom">cosrx.com</span><span class="tag"><i class="dot" style="background:#b42318"></i>브랜드 공식</span><span class="note">공식 제품 페이지</span></li><li class="res hit"><span class="rk">6</span><span class="dom">kbeautyingredient.com</span><span class="tag"><i class="dot" style="background:#0f766e"></i>리뷰·성분분석</span><span class="note">스네일 5종 비교표 · 96% 표기</span></li><li class="res hit"><span class="rk">7</span><span class="dom">nymag.com</span><span class="tag"><i class="dot" style="background:#334155"></i>퍼블리셔</span><span class="note">Strategist — 피부과 의견</span></li><li class="res hit"><span class="rk">8</span><span class="dom">elitedaily.com</span><span class="tag"><i class="dot" style="background:#334155"></i>퍼블리셔</span><span class="note">Best Essence — CosRx</span></li></ol>
+    </article>
+    <article class="card q" data-group="문제·상황">
+      <header>
+        <span class="pid">P2</span>
+        <code class="prompt">best Korean skincare for acne-prone skin</code>
+        <span class="group">문제·상황</span>
+        <span class="badge ok">COSRX 확인 2/8</span>
+      </header>
+      <p class="read">8건 중 5건이 대형 퍼블리셔. COSRX는 히어로 3종이 아니라 클렌저·패치·아젤라익산으로만 등장 — 여드름 맥락에서 스네일·나이아신아마이드를 설득하는 문장이 없다.</p>
+      <div class="stack sm"><span style="width:62.50%;background:#334155" title="퍼블리셔 5건 (62%)"></span><span style="width:12.50%;background:#0f766e" title="리뷰·성분분석 1건 (12%)"></span><span style="width:12.50%;background:#b42318" title="브랜드 공식 1건 (12%)"></span><span style="width:12.50%;background:#1d4ed8" title="리테일 1건 (12%)"></span></div>
+      <ol class="results"><li class="res"><span class="rk">1</span><span class="dom">allure.com</span><span class="tag"><i class="dot" style="background:#334155"></i>퍼블리셔</span><span class="note">여드름용 K-뷰티</span></li><li class="res"><span class="rk">2</span><span class="dom">harpersbazaar.com</span><span class="tag"><i class="dot" style="background:#334155"></i>퍼블리셔</span><span class="note">전문가 18픽</span></li><li class="res"><span class="rk">3</span><span class="dom">elle.com</span><span class="tag"><i class="dot" style="background:#334155"></i>퍼블리셔</span><span class="note">여드름 K-뷰티 10</span></li><li class="res"><span class="rk">4</span><span class="dom">dr-g.com</span><span class="tag"><i class="dot" style="background:#b42318"></i>브랜드 공식</span><span class="note">경쟁 브랜드 자사 콘텐츠</span></li><li class="res"><span class="rk">5</span><span class="dom">allure.com</span><span class="tag"><i class="dot" style="background:#334155"></i>퍼블리셔</span><span class="note">2021 갤러리</span></li><li class="res hit"><span class="rk">6</span><span class="dom">yesstyle.com</span><span class="tag"><i class="dot" style="background:#1d4ed8"></i>리테일</span><span class="note">COSRX Low pH 클렌저 2위</span></li><li class="res hit"><span class="rk">7</span><span class="dom">getpori.app</span><span class="tag"><i class="dot" style="background:#0f766e"></i>리뷰·성분분석</span><span class="note">COSRX 패치·아젤라익·BHA</span></li><li class="res"><span class="rk">8</span><span class="dom">allure.com</span><span class="tag"><i class="dot" style="background:#334155"></i>퍼블리셔</span><span class="note">지성 피부 9</span></li></ol>
+    </article>
+    <article class="card q" data-group="발견·구매">
+      <header>
+        <span class="pid">P3</span>
+        <code class="prompt">affordable peptide booster serum</code>
+        <span class="group">발견·구매</span>
+        <span class="badge ok">COSRX 확인 3/8</span>
+      </header>
+      <p class="read">Sleepy Hello가 한국 펩타이드 세럼 추천에서 COSRX 6 Peptide를 먼저 꼽고, US Magazine이 $16로 소개. 다만 8건 모두 제3자이고, '가성비'라는 단어는 The Ordinary·Good Molecules와 나눠 쓴다.</p>
+      <div class="stack sm"><span style="width:25.00%;background:#334155" title="퍼블리셔 2건 (25%)"></span><span style="width:37.50%;background:#0f766e" title="리뷰·성분분석 3건 (38%)"></span><span style="width:37.50%;background:#1d4ed8" title="리테일 3건 (38%)"></span></div>
+      <ol class="results"><li class="res hit"><span class="rk">1</span><span class="dom">sleepyhello.com</span><span class="tag"><i class="dot" style="background:#0f766e"></i>리뷰·성분분석</span><span class="note">한국 펩타이드 추천 1순위 — COSRX 6 Peptide</span></li><li class="res"><span class="rk">2</span><span class="dom">barrierandbalm.com</span><span class="tag"><i class="dot" style="background:#0f766e"></i>리뷰·성분분석</span><span class="note">$50 이하 7종 — The Ordinary 1픽</span></li><li class="res hit"><span class="rk">3</span><span class="dom">usmagazine.com</span><span class="tag"><i class="dot" style="background:#334155"></i>퍼블리셔</span><span class="note">COSRX 6x Peptide $16</span></li><li class="res hit"><span class="rk">4</span><span class="dom">yesstyle.com</span><span class="tag"><i class="dot" style="background:#1d4ed8"></i>리테일</span><span class="note">COSRX 6 Peptide 미니 $14</span></li><li class="res"><span class="rk">5</span><span class="dom">instyle.com</span><span class="tag"><i class="dot" style="background:#334155"></i>퍼블리셔</span><span class="note">성형외과 의사 펩타이드 픽</span></li><li class="res"><span class="rk">6</span><span class="dom">glam4all.com</span><span class="tag"><i class="dot" style="background:#0f766e"></i>리뷰·성분분석</span><span class="note">아마존 $35 이하</span></li><li class="res"><span class="rk">7</span><span class="dom">yesstyle.com</span><span class="tag"><i class="dot" style="background:#1d4ed8"></i>리테일</span><span class="note">SKIN1004 Matrixyl 앰플</span></li><li class="res"><span class="rk">8</span><span class="dom">us.oliveyoung.com</span><span class="tag"><i class="dot" style="background:#1d4ed8"></i>리테일</span><span class="note">EQQUALBERRY NAD+ 펩타이드</span></li></ol>
+    </article>
+    <article class="card q" data-group="발견·구매">
+      <header>
+        <span class="pid">P4</span>
+        <code class="prompt">best niacinamide serum for pores</code>
+        <span class="group">발견·구매</span>
+        <span class="badge ok">COSRX 확인 1/8</span>
+      </header>
+      <p class="read">Allure·Vogue 스칸디나비아는 지성·모공 픽으로 Naturium 12%, NY Post는 Sunday Riley B3, Glamour는 Paula's Choice를 꼽았다. COSRX Niacinamide 15는 1건에서만 'Best for pores'.</p>
+      <div class="stack sm"><span style="width:62.50%;background:#334155" title="퍼블리셔 5건 (62%)"></span><span style="width:37.50%;background:#0f766e" title="리뷰·성분분석 3건 (38%)"></span></div>
+      <ol class="results"><li class="res"><span class="rk">1</span><span class="dom">americanbeautyreview.com</span><span class="tag"><i class="dot" style="background:#0f766e"></i>리뷰·성분분석</span><span class="note">59종 중 7종 결선 — 모공·톤 평가</span></li><li class="res"><span class="rk">2</span><span class="dom">allure.com</span><span class="tag"><i class="dot" style="background:#334155"></i>퍼블리셔</span><span class="note">지성 — Naturium 12%</span></li><li class="res"><span class="rk">3</span><span class="dom">thedermreview.com</span><span class="tag"><i class="dot" style="background:#0f766e"></i>리뷰·성분분석</span><span class="note">나이아신아마이드 17종</span></li><li class="res"><span class="rk">4</span><span class="dom">voguescandinavia.com</span><span class="tag"><i class="dot" style="background:#334155"></i>퍼블리셔</span><span class="note">모공 — Naturium 12%</span></li><li class="res"><span class="rk">5</span><span class="dom">nypost.com</span><span class="tag"><i class="dot" style="background:#334155"></i>퍼블리셔</span><span class="note">모공 — Sunday Riley B3 10%</span></li><li class="res"><span class="rk">6</span><span class="dom">glamour.com</span><span class="tag"><i class="dot" style="background:#334155"></i>퍼블리셔</span><span class="note">종합 The Ordinary · 모공 Paula's Choice</span></li><li class="res hit"><span class="rk">7</span><span class="dom">metabjourney.today</span><span class="tag"><i class="dot" style="background:#0f766e"></i>리뷰·성분분석</span><span class="note">모공 — COSRX Niacinamide 15</span></li><li class="res"><span class="rk">8</span><span class="dom">whowhatwear.com</span><span class="tag"><i class="dot" style="background:#334155"></i>퍼블리셔</span><span class="note">전문가 농도 가이드</span></li></ol>
+    </article>
+    <article class="card q" data-group="비교">
+      <header>
+        <span class="pid">P5</span>
+        <code class="prompt">COSRX vs Beauty of Joseon</code>
+        <span class="group">비교</span>
+        <span class="badge ok">COSRX 확인 8/8</span>
+      </header>
+      <p class="read">8건 전부 제3자 비교 페이지, 브랜드 공식 0건. 'vs' 질문의 답은 남이 쓰고 있고, 그 문장이 두 브랜드의 포지셔닝(수치형 vs 한방·루틴형)을 정한다.</p>
+      <div class="stack sm"><span style="width:100.00%;background:#b45309" title="비교·성분DB 8건 (100%)"></span></div>
+      <ol class="results"><li class="res hit"><span class="rk">1</span><span class="dom">needskincare.com</span><span class="tag"><i class="dot" style="background:#b45309"></i>비교·성분DB</span><span class="note">기능성 vs 한방</span></li><li class="res hit"><span class="rk">2</span><span class="dom">storeatlas.cc</span><span class="tag"><i class="dot" style="background:#b45309"></i>비교·성분DB</span><span class="note">제품군 구조 비교</span></li><li class="res hit"><span class="rk">3</span><span class="dom">getskinscore.com</span><span class="tag"><i class="dot" style="background:#b45309"></i>비교·성분DB</span><span class="note">히어로 성분 비교</span></li><li class="res hit"><span class="rk">4</span><span class="dom">vampireglow.com</span><span class="tag"><i class="dot" style="background:#b45309"></i>비교·성분DB</span><span class="note">브랜드 비교</span></li><li class="res hit"><span class="rk">5</span><span class="dom">reviewdermatica.com</span><span class="tag"><i class="dot" style="background:#b45309"></i>비교·성분DB</span><span class="note">Snail 96 vs Glow Serum</span></li><li class="res hit"><span class="rk">6</span><span class="dom">beauty-10.com</span><span class="tag"><i class="dot" style="background:#b45309"></i>비교·성분DB</span><span class="note">브랜드 비교</span></li><li class="res hit"><span class="rk">7</span><span class="dom">kbeautyintel.com</span><span class="tag"><i class="dot" style="background:#b45309"></i>비교·성분DB</span><span class="note">Glow Serum vs Snail 96</span></li><li class="res hit"><span class="rk">8</span><span class="dom">jodaskin.com</span><span class="tag"><i class="dot" style="background:#b45309"></i>비교·성분DB</span><span class="note">Snail 96 vs Revive · 함량 표</span></li></ol>
+    </article>
+  </div>
+
+  <div data-sect="extra">
+    <h2 style="margin-top:30px">보조 관찰 4건</h2>
+    
+    <article class="card q" data-group="원리·후기">
+      <header>
+        <span class="pid">E1</span>
+        <code class="prompt">cosrx snail mucin 96 reddit worth it</code>
+        <span class="group">원리·후기</span>
+        <span class="badge ok">COSRX 확인 3/3</span>
+      </header>
+      <p class="read">'reddit'을 넣었는데도 상위 3건에 커뮤니티는 없다. 대신 커머스 리뷰(Good Housekeeping·The Sun)와 보도자료(Manila Times / PR Newswire)가 잡힌다 — 영문 PR이 그대로 인용 가능한 페이지가 된다.</p>
+      <div class="stack sm"><span style="width:100.00%;background:#334155" title="퍼블리셔 3건 (100%)"></span></div>
+      <ol class="results"><li class="res hit"><span class="rk">1</span><span class="dom">goodhousekeeping.com</span><span class="tag"><i class="dot" style="background:#334155"></i>퍼블리셔</span><span class="note">리뷰 + 할인 정보</span></li><li class="res hit"><span class="rk">2</span><span class="dom">thesun.co.uk</span><span class="tag"><i class="dot" style="background:#334155"></i>퍼블리셔</span><span class="note">리뷰 £10</span></li><li class="res hit"><span class="rk">3</span><span class="dom">manilatimes.net</span><span class="tag"><i class="dot" style="background:#334155"></i>퍼블리셔</span><span class="note">보도자료 — 아마존 딜</span></li></ol>
+    </article>
+    <article class="card q" data-group="원리·후기">
+      <header>
+        <span class="pid">E2</span>
+        <code class="prompt">best peptide serum youtube review dermatologist</code>
+        <span class="group">원리·후기</span>
+        <span class="badge no">COSRX 미확인</span>
+      </header>
+      <p class="read">8건 전부 YouTube. 더마 채널이 '펩타이드는 실제로 듣는가'를 설명하고, 스니펫에 보이는 추천 제품은 The Ordinary·Medicube·Allies of Skin — COSRX 이름은 한 번도 나오지 않는다.</p>
+      <div class="stack sm"><span style="width:100.00%;background:#6d28d9" title="영상 8건 (100%)"></span></div>
+      <ol class="results"><li class="res"><span class="rk">1</span><span class="dom">youtube.com</span><span class="tag"><i class="dot" style="background:#6d28d9"></i>영상</span><span class="note">Dr. Sarah Sheu — 펩타이드 실제 효과</span></li><li class="res"><span class="rk">2</span><span class="dom">youtube.com</span><span class="tag"><i class="dot" style="background:#6d28d9"></i>영상</span><span class="note">Dr. Idriss — 펩타이드 8종</span></li><li class="res"><span class="rk">3</span><span class="dom">youtube.com</span><span class="tag"><i class="dot" style="background:#6d28d9"></i>영상</span><span class="note">Mad About Skin — 2025 비교</span></li><li class="res"><span class="rk">4</span><span class="dom">youtube.com</span><span class="tag"><i class="dot" style="background:#6d28d9"></i>영상</span><span class="note">Dr. Sam Ellis — 고르는 법</span></li><li class="res"><span class="rk">5</span><span class="dom">youtube.com</span><span class="tag"><i class="dot" style="background:#6d28d9"></i>영상</span><span class="note">Dr. Sam Ellis — 세포라 회피</span></li><li class="res"><span class="rk">6</span><span class="dom">youtube.com</span><span class="tag"><i class="dot" style="background:#6d28d9"></i>영상</span><span class="note">Dr. Dray — 2025 세럼</span></li><li class="res"><span class="rk">7</span><span class="dom">youtube.com</span><span class="tag"><i class="dot" style="background:#6d28d9"></i>영상</span><span class="note">Dr. Sam Ellis — 2025 안티에이징</span></li><li class="res"><span class="rk">8</span><span class="dom">youtube.com</span><span class="tag"><i class="dot" style="background:#6d28d9"></i>영상</span><span class="note">Dr. Mamina — 원리 설명</span></li></ol>
+    </article>
+    <article class="card q" data-group="비교">
+      <header>
+        <span class="pid">E3</span>
+        <code class="prompt">anua vs cosrx niacinamide serum comparison</code>
+        <span class="group">비교</span>
+        <span class="badge ok">COSRX 확인 8/8</span>
+      </header>
+      <p class="read">비교 8/8: skinsort·skinsignal·nourlume 같은 성분 DB가 답을 소유. 이들은 성분표를 기계적으로 비교하므로, 수치(15% vs 10%+TXA 4%+아르부틴 2%)를 표로 먼저 내놓는 쪽이 인용된다.</p>
+      <div class="stack sm"><span style="width:25.00%;background:#0f766e" title="리뷰·성분분석 2건 (25%)"></span><span style="width:62.50%;background:#b45309" title="비교·성분DB 5건 (62%)"></span><span style="width:12.50%;background:#1d4ed8" title="리테일 1건 (12%)"></span></div>
+      <ol class="results"><li class="res hit"><span class="rk">1</span><span class="dom">glassbeautyseoul.com</span><span class="tag"><i class="dot" style="background:#b45309"></i>비교·성분DB</span><span class="note">브랜드 비교</span></li><li class="res hit"><span class="rk">2</span><span class="dom">skinsort.com</span><span class="tag"><i class="dot" style="background:#b45309"></i>비교·성분DB</span><span class="note">제품 비교 DB</span></li><li class="res hit"><span class="rk">3</span><span class="dom">kathijoskincare.com</span><span class="tag"><i class="dot" style="background:#b45309"></i>비교·성분DB</span><span class="note">나이아신아마이드 비교</span></li><li class="res hit"><span class="rk">4</span><span class="dom">sleepyhello.com</span><span class="tag"><i class="dot" style="background:#0f766e"></i>리뷰·성분분석</span><span class="note">한국 나이아신아마이드 7픽</span></li><li class="res hit"><span class="rk">5</span><span class="dom">skinsignal.com</span><span class="tag"><i class="dot" style="background:#b45309"></i>비교·성분DB</span><span class="note">제품 비교 DB</span></li><li class="res hit"><span class="rk">6</span><span class="dom">nourlume.com</span><span class="tag"><i class="dot" style="background:#b45309"></i>비교·성분DB</span><span class="note">성분표 비교</span></li><li class="res hit"><span class="rk">7</span><span class="dom">mirai-skin.com</span><span class="tag"><i class="dot" style="background:#0f766e"></i>리뷰·성분분석</span><span class="note">Niacinamide 15 리뷰</span></li><li class="res hit"><span class="rk">8</span><span class="dom">haruxbom.com</span><span class="tag"><i class="dot" style="background:#1d4ed8"></i>리테일</span><span class="note">브랜드 비교</span></li></ol>
+    </article>
+    <article class="card q" data-group="비교">
+      <header>
+        <span class="pid">E4</span>
+        <code class="prompt">la roche posay niacinamide serum vs korean niacinamide</code>
+        <span class="group">비교</span>
+        <span class="badge no">COSRX 미확인</span>
+      </header>
+      <p class="read">LRP 공식 도메인 0/8, 대신 incimatch·skinsort가 답한다. '프렌치 더마 vs K-뷰티' 축은 아직 브랜드가 비어 있는 자리다.</p>
+      <div class="stack sm"><span style="width:25.00%;background:#334155" title="퍼블리셔 2건 (25%)"></span><span style="width:12.50%;background:#0f766e" title="리뷰·성분분석 1건 (12%)"></span><span style="width:62.50%;background:#b45309" title="비교·성분DB 5건 (62%)"></span></div>
+      <ol class="results"><li class="res"><span class="rk">1</span><span class="dom">incimatch.com</span><span class="tag"><i class="dot" style="background:#b45309"></i>비교·성분DB</span><span class="note">제품 비교 DB</span></li><li class="res"><span class="rk">2</span><span class="dom">theprotoclinical.com</span><span class="tag"><i class="dot" style="background:#b45309"></i>비교·성분DB</span><span class="note">농도별 5종 비교</span></li><li class="res"><span class="rk">3</span><span class="dom">skinsort.com</span><span class="tag"><i class="dot" style="background:#b45309"></i>비교·성분DB</span><span class="note">제품 비교 DB</span></li><li class="res"><span class="rk">4</span><span class="dom">skinsort.com</span><span class="tag"><i class="dot" style="background:#b45309"></i>비교·성분DB</span><span class="note">제품 비교 DB</span></li><li class="res"><span class="rk">5</span><span class="dom">skincare.com</span><span class="tag"><i class="dot" style="background:#334155"></i>퍼블리셔</span><span class="note">LRP 리뷰</span></li><li class="res"><span class="rk">6</span><span class="dom">whowhatwear.com</span><span class="tag"><i class="dot" style="background:#334155"></i>퍼블리셔</span><span class="note">전문가 농도 가이드</span></li><li class="res"><span class="rk">7</span><span class="dom">dermaprotocols.com</span><span class="tag"><i class="dot" style="background:#0f766e"></i>리뷰·성분분석</span><span class="note">Anua vs Mela B3</span></li><li class="res"><span class="rk">8</span><span class="dom">skinsort.com</span><span class="tag"><i class="dot" style="background:#b45309"></i>비교·성분DB</span><span class="note">제품 비교 DB</span></li></ol>
+    </article>
+  </div>
+  <p class="note">표시 ●는 검색 결과 본문 스니펫에서 COSRX 언급을 확인한 행입니다.
+  나머지는 스니펫만으로 판단하지 않았습니다.</p>
+</section>
+
+<section class="panel" id="tab-products" role="tabpanel">
+  <h2>분석 대상 — COSRX 3종</h2>
+  <div class="tblwrap">
+    <table><thead><tr><th>제품</th><th>핵심 수치</th><th>용량 · 가격</th><th>페이지 자산</th></tr></thead>
+    <tbody><tr><th>Advanced Snail 96<br>Mucin Power Essence</th><td>96.3% 스네일 점액 여과액 · 1,000ppm 히알루론산나트륨<br>임상 20명: 수분 +196.17% · 광채 +35% · 붉은기 −80%</td><td class="num">100mL $25<br>30mL $9.99</td><td class="dim">제품 FAQ 4문항 · Fact Pack · 'Why COSRX' 비교표</td></tr><tr><th>The 6 Peptide<br>Skin Booster Serum</th><td>6종 펩타이드 복합 + 나이아신아마이드·아데노신·HA·NAG<br>비자극·민감성·비코메도제닉 테스트</td><td class="num">150mL $25<br>50mL $14</td><td class="dim">제품 FAQ 4문항 · 원료 설명 페이지</td></tr><tr><th>The Niacinamide 15<br>Serum</th><td>15% 나이아신아마이드 + 징크 PCA + 아세틸글루코사민<br>전성분 15개 · 비향</td><td class="num">20mL $25</td><td class="dim">제품 FAQ 4문항 · Concerns 표</td></tr></tbody></table>
+  </div>
+  <p class="note">가격은 cosrx.com 표시가(USD), 2026-12-01. 사이트와이드 30% 프로모션 적용 전.</p>
+
+  <h2>같은 질문에서 함께 인용되는 경쟁 제품</h2>
+  <div class="tblwrap">
+    <table><thead><tr><th>제품</th><th>핵심 수치</th><th>가격</th><th>관찰된 위치</th></tr></thead>
+    <tbody><tr><td><b>The Klog Snail Mucin Energy Essence</b></td><td>90% 스네일 뮤신 + 마(산약) 추출물</td><td class="num">100mL $17</td><td class="dim">Vogue 'Best Essence' · P1</td></tr><tr><td><b>Anua Niacinamide 10% + TXA 4%</b></td><td>10% 나이아신아마이드 + 4% 트라넥삼산 + 2% 아르부틴</td><td class="num">$24–28</td><td class="dim">비교 DB 전반 · P5 · E3</td></tr><tr><td><b>Beauty of Joseon Glow Serum</b></td><td>60% 프로폴리스 + 2% 나이아신아마이드 + BHA</td><td class="num">30mL $17</td><td class="dim">비교 DB · P4 · P5</td></tr><tr><td><b>La Roche-Posay Mela B3 Serum</b></td><td>10% 나이아신아마이드 + Melasyl + LHA</td><td class="num">$60.99</td><td class="dim">비교 DB·퍼블리셔 · P4 · E4</td></tr><tr><td><b>Naturium Niacinamide 12% + Zinc 2%</b></td><td>12% 나이아신아마이드 + 2% 징크 PCA</td><td class="num">$17</td><td class="dim">Allure·Vogue '지성·모공' 픽 · P4</td></tr><tr><td><b>The Ordinary Multi-Peptide + HA</b></td><td>7종 펩타이드 + 히알루론산</td><td class="num">30mL $19.90</td><td class="dim">"가성비 펩타이드" 1픽 · P3 · E2</td></tr></tbody></table>
+  </div>
+  <p class="note">각 브랜드 공식몰·리테일러 표시가, 2026-12-01. P/E 번호는 프롬프트 관찰 탭의 쿼리 ID.</p>
+</section>
+
+<section class="panel" id="tab-actions" role="tabpanel">
+  <h2>액션 플랜 3</h2>
+  
+      <article class="card act">
+        <div class="anum">01</div>
+        <div class="abody">
+          <span class="kicker">레이어 지도</span>
+          <h3>쿼리 유형마다 답을 쓰는 주체가 다르다</h3>
+          <p>발견형은 퍼블리셔, 비교형은 성분 DB, 원리·후기는 YouTube가 답을 쓴다. 한 종류의 콘텐츠로 세 곳을 동시에 잡으려 하면 어느 곳도 못 잡는다.</p>
+          <ul class="todos"><li>퍼블리셔용: 제품별 수치 팩트시트(임상 20명·96.3%·1,000ppm) 배포</li><li>비교 DB용: 성분표·수치를 구조화한 스펙 표를 공개 (기계가 읽는 형태)</li><li>YouTube용: 더마 채널에 샘플·데이터 시딩, '스네일 뮤신 vs 히알루론산' 축</li></ul>
+          <p class="measure"><b>확인 지표</b> 4주마다 같은 프롬프트로 상위 8개 도메인 믹스 재측정</p>
+        </div>
+      </article>
+      <article class="card act">
+        <div class="anum">02</div>
+        <div class="abody">
+          <span class="kicker">제품 페이지 진단</span>
+          <h3>공식 페이지는 이미 질문에 답한다. 빠진 건 '이름 붙은 비교'다</h3>
+          <p>제품 3종 페이지 모두 FAQPage 스키마로 레티놀·비타민C 병용, 민감/여드름 피부 질문에 답한다. 그런데 자사 비교표의 상대는 'Typical Serum'이라는 이름 없는 경쟁자다.</p>
+          <ul class="todos"><li>제품별 비교 페이지 3종: Anua 10%+TXA4 / BoJ 60% 프로폴리스+2% / LRP 10%+Melasyl</li><li>FAQ에 '여드름 피부에 써도 되나' 근거 문장 추가(임상·비코메도제닉 테스트)</li><li>비교 표를 스키마로 노출해 인용 가능한 표로 만든다</li></ul>
+          <p class="measure"><b>확인 지표</b> 비교 쿼리 3건에서 cosrx.com 노출 0 → 1 이상</p>
+        </div>
+      </article>
+      <article class="card act">
+        <div class="anum">03</div>
+        <div class="abody">
+          <span class="kicker">공백 키워드</span>
+          <h3>지금 비어 있는 인용 자리 3개</h3>
+          <p>여드름(히어로 제품 부재) · 모공 나이아신아마이드(대형 매체가 경쟁사 픽) · 펩타이드+더마톨로지스트(영상 0회). 셋 다 제품은 이미 있는데 문장이 없다.</p>
+          <ul class="todos"><li>'여드름 피부에 스네일 뮤신' 앵커 콘텐츠 + 패치·BHA와 묶은 루틴 제안</li><li>'15% 나이아신아마이드, 모공에 왜 쓰나' 질문형 랜딩 (경쟁 10%·12%와 수치 비교)</li><li>펩타이드 교육 영상 협업 — 더마 채널이 인용할 수 있는 임상 수치 제공</li></ul>
+          <p class="measure"><b>확인 지표</b> 쿼리별 COSRX 언급 0→1, 영상 레이어 첫 진입</p>
+        </div>
+      </article>
+  <h2 style="margin-top:28px">주간 루프</h2>
+  <div class="loop">
+    <div><b>STEP 1 · 측정</b>같은 9개 프롬프트를 같은 날짜에 재실행, 상위 8개 도메인과 문장을 기록</div>
+    <div><b>STEP 2 · 수정</b>바뀐 인용 문장에 맞춰 제품 페이지·비교 표·FAQ 문장을 고침</div>
+    <div><b>STEP 3 · 재측정</b>4주 뒤 같은 표로 비교. 도메인 믹스가 이동했는지만 본다</div>
+  </div>
+</section>
+
+<footer>
+  <p><b>방법</b> — 2026-12-01, 영어 프롬프트로 웹 검색을 실행해 상위 결과의 도메인·제목·본문 스니펫을 사람이 분류했습니다.
+  순위는 관찰 시점의 검색 결과이며, 개인화·지역·시점에 따라 달라질 수 있습니다.</p>
+  <p><b>한계</b> — 이 리포트는 검색 결과 레이어의 관찰입니다. ChatGPT·Perplexity가 실제로 인용한 URL은 별도 측정이 필요하며,
+  그 측정을 붙이면 같은 표가 그대로 AI 답변의 인용 지도가 됩니다. 수치·가격은 각 브랜드 공식 페이지에서 확인한 값만 사용했습니다.</p>
+  <p>윤채은 · 데모 리포트 · 공개 데이터만 사용</p>
+</footer>
+
+</div>
+<script>
+document.documentElement.classList.add('js');
+const tabs=[...document.querySelectorAll('nav.tabs button')];
+const panels=[...document.querySelectorAll('.panel')];
+function show(id){tabs.forEach(b=>b.setAttribute('aria-selected',String(b.dataset.tab===id)));
+  panels.forEach(p=>p.classList.toggle('on',p.id===id));}
+tabs.forEach(b=>b.addEventListener('click',()=>show(b.dataset.tab)));
+show('tab-prompts');
+const fbtns=[...document.querySelectorAll('.filters button')];
+fbtns.forEach(b=>b.addEventListener('click',()=>{
+  fbtns.forEach(x=>x.setAttribute('aria-pressed',String(x===b)));
+  const g=b.dataset.filter;
+  document.querySelectorAll('.card.q').forEach(c=>{
+    c.style.display=(g==='all'||c.dataset.group===g)?'':'none';});
+  document.querySelectorAll('[data-sect]').forEach(s=>{
+    const vis=[...s.querySelectorAll('.card.q')].some(c=>c.style.display!=='none');
+    s.style.display=vis?'':'none';});
+}));
+</script>
+</body></html>
