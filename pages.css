@@ -1,0 +1,96 @@
+/* =============================================================
+   pages.css — 프로필 요약·사례 카드·정적 하위 페이지 전용 스타일.
+   색·간격은 styles.css 의 토큰(--surface, --line, --accent …)을 그대로 씁니다.
+   (홈에서는 styles.css 안의 같은 규칙을 쓰지 않으므로 index.html 도 이 파일을 불러옵니다.)
+   ============================================================= */
+
+/* ---------- 프로필 요약 ---------- */
+.pf { display: grid; grid-template-columns: minmax(0, 1fr); gap: 22px; max-width: 920px; }
+.pf, .pf *, .ccard, .ccard *, .kv, .kv *, .skills, .skills * { overflow-wrap: anywhere; }
+.pf__name { font-size: clamp(1.7rem, 3.4vw, 2.4rem); font-weight: 800; letter-spacing: -0.03em; line-height: 1.2; }
+.pf__name span { font-size: 0.55em; font-weight: 600; color: var(--dim); margin-left: 8px; }
+.pf__headline { margin-top: 6px; color: var(--accent); font-weight: 700; font-size: 18px; }
+.pf__summary { margin-top: 12px; color: var(--text); font-size: 17px; line-height: 1.8; }
+.pf__rep { margin-top: 8px; color: var(--muted); }
+.pf__facts { display: grid; gap: 1px; margin: 0; background: var(--line); border: 1px solid var(--line); border-radius: var(--radius-sm); overflow: hidden; }
+.pf__facts > div { display: grid; grid-template-columns: 150px 1fr; gap: 16px; padding: 12px 16px; background: var(--surface); }
+.pf__facts dt { font-family: var(--mono); font-size: 12.5px; letter-spacing: 0.05em; text-transform: uppercase; color: var(--dim); }
+.pf__facts dd { margin: 0; font-size: 15px; color: var(--muted); line-height: 1.7; }
+.pf__facts dd a { color: var(--accent); text-decoration: underline; text-underline-offset: 3px; }
+.pf__note { color: var(--muted); font-size: 15px; padding-left: 14px; border-left: 2px solid var(--accent-line); }
+.pf__h { font-size: 17px; }
+.pf__roles { display: grid; gap: 12px; }
+.pf__roles li { display: grid; gap: 4px; padding: 14px 16px; background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius-sm); }
+.pf__roles strong { font-size: 16px; }
+.pf__roles span { font-size: 14.5px; color: var(--muted); line-height: 1.75; }
+.pf__roles em { font-style: normal; font-size: 13.5px; color: var(--dim); }
+.pf__roles em a, .ccard__link a, .skills em a, .crumbs a, .plain a, .note a { color: var(--accent); text-decoration: underline; text-underline-offset: 3px; }
+.pf__more { margin-top: 4px; }
+
+/* ---------- 사례 카드 ---------- */
+.ccards { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 18px; margin-bottom: 36px; }
+.ccard { display: flex; flex-direction: column; gap: 10px; padding: 22px; background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); }
+.ccard__top { display: flex; gap: 10px; align-items: baseline; font-size: 13px; color: var(--dim); }
+.ccard__no { color: var(--accent); }
+.ccard__title { font-size: 18px; line-height: 1.4; }
+.ccard__title a:hover { color: var(--accent); }
+.ccard__meta { font-size: 13.5px; color: var(--dim); }
+.ccard__row { font-size: 14.5px; color: var(--muted); line-height: 1.7; }
+.ccard__row b { display: block; font-family: var(--mono); font-size: 12px; letter-spacing: 0.05em; text-transform: uppercase; color: var(--dim); font-weight: 600; }
+.ccard__row ul { display: grid; gap: 4px; margin-top: 2px; }
+.ccard__row li span { color: var(--dim); }
+.ccard__row li strong { color: var(--accent); font-weight: 700; }
+.ccard__link { margin-top: auto; padding-top: 6px; font-weight: 700; font-size: 15px; }
+
+/* ---------- 정적 하위 페이지 ---------- */
+.subpage .nav a[aria-current="page"] { color: var(--text); background: var(--surface-2); }
+.subpage .seg a.seg__btn { text-decoration: none; }
+.subhero { padding: 64px 0 40px; }
+.subhero h1 { font-size: clamp(1.8rem, 3.8vw, 2.7rem); letter-spacing: -0.035em; max-width: 26ch; }
+.subhero h1 span { font-size: 0.5em; font-weight: 600; color: var(--dim); margin-left: 8px; }
+.subhero__sub { margin-top: 14px; color: var(--muted); max-width: 70ch; font-size: 17px; }
+.subhero__links { margin-top: 22px; }
+.crumbs { font-size: 14px; color: var(--dim); margin-bottom: 18px; }
+.kv { display: grid; gap: 1px; margin: 26px 0 0; max-width: 920px; background: var(--line); border: 1px solid var(--line); border-radius: var(--radius-sm); overflow: hidden; }
+.kv > div { display: grid; grid-template-columns: 130px 1fr; gap: 16px; padding: 12px 16px; background: var(--surface); }
+.kv dt { font-family: var(--mono); font-size: 12.5px; letter-spacing: 0.05em; text-transform: uppercase; color: var(--dim); }
+.kv dd { margin: 0; font-size: 15px; color: var(--muted); line-height: 1.7; }
+.subpage .section { padding: 56px 0; }
+.subpage .section__head { margin-bottom: 22px; }
+.subpage h3 { margin: 26px 0 10px; font-size: 18px; }
+.subpage .bullets, .subpage .plain { max-width: 86ch; }
+.plain { display: grid; gap: 8px; }
+.plain li { color: var(--muted); }
+.note { margin-top: 12px; color: var(--dim); font-size: 14.5px; max-width: 86ch; }
+.cond { margin-top: 14px; padding: 12px 16px; max-width: 86ch; background: var(--accent-soft); border: 1px solid var(--accent-line); border-radius: var(--radius-sm); font-size: 15px; color: var(--text); line-height: 1.75; }
+.flowlist { counter-reset: f; display: grid; gap: 8px; max-width: 86ch; }
+.flowlist li { counter-increment: f; display: flex; flex-wrap: wrap; gap: 6px 10px; padding: 10px 14px; background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius-sm); color: var(--muted); font-size: 15px; }
+.flowlist li::before { content: counter(f, decimal-leading-zero); font-family: var(--mono); color: var(--dim); }
+.flowlist li strong { color: var(--text); }
+.flowlist li.is-gate { border-color: var(--accent-line); background: var(--accent-soft); }
+.flowlist li em { font-style: normal; color: var(--accent); font-weight: 700; }
+.chips { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+.chips span { padding: 4px 12px; border-radius: 999px; background: var(--surface-2); border: 1px solid var(--line); font-size: 13.5px; color: var(--muted); }
+.rtable { width: 100%; max-width: 86ch; border-collapse: collapse; background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius-sm); overflow: hidden; font-size: 15px; }
+.rtable th, .rtable td { padding: 11px 14px; text-align: left; border-bottom: 1px solid var(--line); vertical-align: top; }
+.rtable thead th { font-family: var(--mono); font-size: 12.5px; letter-spacing: 0.05em; text-transform: uppercase; color: var(--dim); background: var(--surface-2); }
+.rtable tbody th { font-weight: 600; color: var(--text); }
+.rtable td { color: var(--muted); }
+.rtable td strong { color: var(--accent); }
+.skills { display: grid; gap: 12px; margin-top: 28px; max-width: 920px; }
+.skills li { display: grid; gap: 4px; padding: 14px 16px; background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius-sm); }
+.skills span { font-size: 14.5px; color: var(--muted); line-height: 1.75; }
+.skills em { font-style: normal; font-size: 13.5px; color: var(--dim); }
+.subpage .contact__links { display: grid; gap: 12px; max-width: 520px; }
+.subpage .stack { margin-top: 0; }
+.subpage .domain { margin-top: 28px; }
+.subpage .timeline { margin-top: 0; }
+
+@media (max-width: 900px) {
+  .ccards { grid-template-columns: 1fr; }
+  .pf__facts > div, .kv > div { grid-template-columns: minmax(0, 1fr); gap: 2px; }
+  .ccards { grid-template-columns: minmax(0, 1fr); }
+  .rtable { display: block; overflow-x: auto; }
+  .subpage .nav { display: none; }
+  .subhero { padding: 44px 0 28px; }
+}

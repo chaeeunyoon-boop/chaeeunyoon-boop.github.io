@@ -6,7 +6,7 @@
 - **Live**: https://chaeeunyoon-boop.github.io/
 - **Languages**: 한국어 (KO) · English (EN) · 简体中文 (ZH)
 - **Theme**: Dark / Light
-- **Stack**: no framework, no build step, no dependencies except a webfont
+- **Stack**: no framework, no dependencies except a webfont. HTML 일부는 `node build.mjs`(Node 18+, 외부 패키지 없음)로 `data.js`에서 생성합니다. 아래 "정적 생성" 절 참고.
 
 ---
 
@@ -24,6 +24,30 @@ README.md     이 문서
 ```
 
 내용을 바꾸고 싶을 때 `index.html`을 열 이유는 거의 없습니다. **거의 모든 수정은 `data.js`에서** 합니다.
+
+---
+
+### 정적 생성 (리크루터·에이전트가 JS 없이도 읽도록)
+
+`data.js` 한 곳이 원본이고, 아래는 **생성물**이라 손으로 고치지 않습니다.
+
+| 생성물 | 내용 |
+|---|---|
+| `index.html`의 `<!--GEN:이름-->…<!--/GEN:이름-->` 구간 | head 메타·JSON-LD, 프로필 요약, 성과, 사례 카드 3장, 경력, 기술, 연락 (JS 없이 읽히는 초기 HTML) |
+| `profile/`, `projects/<slug>/` | 한국어 프로필, 사례 상세 3건 |
+| `en/`, `en/profile/`, `en/projects/<slug>/` | 직접 열 수 있는 영문 페이지 |
+| `sitemap.xml`, `robots.txt` | 공개 페이지 10개 URL, Disallow 없음 |
+
+```bash
+node build.mjs           # data.js를 고친 뒤 실행 → 생성 파일 갱신
+node build.mjs --check   # 생성물이 원본과 어긋나면 실패(종료코드 1)
+node verify.mjs          # JS 없이 받은 HTML 기준 점검(본문·링크·메타·JSON-LD·sitemap·noindex 유지)
+```
+
+- 경력·수치·기술의 원본: `data.js`의 `timeline` / `stack` / `cases` / `demos.evidence`. 역할 구분·기여·측정 조건·한계는 `profile` / `caseDetails`.
+- `site-html.js`는 프로필 요약과 사례 카드 마크업을 브라우저(`app.js`)와 생성기가 함께 씁니다.
+- 문구를 고치면 `node build.mjs` 후 변경된 생성 파일까지 함께 커밋하세요. 다국어: 정적 페이지는 KO/EN, 홈의 JS 전환은 KO/EN/ZH(ZH는 영문 정적 페이지로 연결).
+- `overview.html`, `/intro/`, `/partner-ops-demo/`의 `noindex`는 sitemap에 넣지 않고 robots.txt로 막지도 않습니다(막으면 크롤러가 noindex를 못 읽음).
 
 ---
 

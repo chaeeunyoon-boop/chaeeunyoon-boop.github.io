@@ -16,17 +16,18 @@ const SITE = {
   /* ---------- UI LABELS (헤더·섹션 제목·버튼) ---------- */
   ui: {
     title: {
-      ko: "윤채은 — AX · AI Transformation 빌더 포트폴리오",
-      en: "Chaeeun Yun — AX / AI Transformation Builder portfolio",
-      zh: "Chaeeun Yun — AX · AI Transformation 构建者作品集",
+      ko: "윤채은 — 크리에이터 마케팅 운영 · AI 워크플로우 빌더",
+      en: "Chaeeun Yun — Creator marketing operations · AI workflow builder",
+      zh: "Chaeeun Yun — 创作者营销运营 · AI 工作流构建者",
     },
     desc: {
-      ko: "반복 병목을 발굴해 AS-IS를 TO-BE로 재설계하고 AI 워크플로우·내부 도구로 구축해 온 윤채은의 포트폴리오.",
-      en: "Chaeeun Yun's portfolio: finding repeated bottlenecks, redesigning AS-IS into TO-BE, building AI workflows and internal tools.",
-      zh: "Chaeeun Yun 的作品集：识别重复瓶颈，把 AS-IS 重构为 TO-BE，用 AI 工作流与内部工具搭起来。",
+      ko: "온더룩 MCN팀 Influencer Marketing Manager 윤채은의 포트폴리오. 광고 문의 AI 업무 에이전트·운영 대시보드·글로벌 파트너 아웃리치 3개 사례의 역할, 결과, 근거.",
+      en: "Portfolio of Chaeeun Yun, Influencer Marketing Manager at Onthelook (MCN Team). Role, results and evidence for three cases: an ad-inquiry AI work agent, an operations dashboard and global partner outreach.",
+      zh: "Chaeeun Yun 的作品集（Onthelook MCN 团队 Influencer Marketing Manager）：广告咨询 AI 工作代理、运营看板、全球合作伙伴外联三个案例的角色、成果与依据。",
     },
     skip: { ko: "본문으로 건너뛰기", en: "Skip to content", zh: "跳到正文" },
     brandRole: { ko: "AX · 빌더형 문제해결사", en: "AX · Builder-minded problem solver", zh: "AX · 构建型问题解决者" },
+    navProfile: { ko: "프로필", en: "Profile", zh: "简介" },
     navCases: { ko: "케이스", en: "Cases", zh: "案例" },
     navDemos: { ko: "라이브 데모", en: "Live demos", zh: "实时演示" },
     demosTitle: {
@@ -134,7 +135,7 @@ const SITE = {
       en: "Finding the bottleneck · AS-IS → TO-BE redesign · building AI workflows · documenting the standard. Looking for a team to do it with.",
       zh: "找出瓶颈 · AS-IS → TO-BE 重构 · 搭建 AI 工作流 · 写成运营标准。正在寻找一起做的团队。",
     },
-    footerNote: { ko: "정적 HTML/CSS/JS · 빌드 없음", en: "Static HTML/CSS/JS · no build step", zh: "静态 HTML/CSS/JS · 无需构建" },
+    footerNote: { ko: "정적 HTML/CSS/JS · 생성 스크립트 1개", en: "Static HTML/CSS/JS · one generator script", zh: "静态 HTML/CSS/JS · 一个生成脚本" },
     footerMeta: {
       ko: "모든 수치는 실제 업무 기록 기준 · 회사 내부 자료·비공개 데이터 없음",
       en: "All figures from actual work records · no company-internal or private data",
@@ -1142,5 +1143,369 @@ const SITE = {
     { key: "Email", value: "chaeeunyoon@gmail.com", href: "mailto:chaeeunyoon@gmail.com" },
     { key: "LinkedIn", value: "in/chaeeun-yun", href: "https://www.linkedin.com/in/chaeeun-yun-8a4510239/" },
     { key: "GitHub", value: "@chaeeunyoon-boop", href: "https://github.com/chaeeunyoon-boop" },
+  ],
+
+  /* =============================================================
+     PROFILE · CASE DETAILS — 정적 페이지(/profile/, /projects/*, /en/*)와
+     홈의 프로필·사례 카드가 모두 여기서 만들어집니다.
+     경력·기술·수치의 원본은 위의 timeline / stack / cases / demos.evidence 입니다.
+     여기에는 그 위에 얹는 '역할 구분·기여·측정 조건·한계'만 적습니다.
+     수정 후에는 `node build.mjs` 를 실행하세요 (README 참고).
+     ============================================================= */
+  profile: {
+    updated: "2026-12-12",
+    siteUrl: "https://chaeeunyun.dev",
+    name: { ko: "윤채은", en: "Chaeeun Yun" },
+    jobTitle: "Influencer Marketing Manager",
+    employer: { ko: "온더룩 (Onthelook) · MCN팀", en: "Onthelook · MCN Team" },
+    employerName: "Onthelook",
+    headline: {
+      ko: "크리에이터·마케팅 운영 · AI 워크플로우 구축",
+      en: "Creator & marketing operations · AI workflow building",
+    },
+    summary: {
+      ko: "뷰티·패션 인플루언서(크리에이터) 마케팅 현장에서 광고 캠페인을 운영해 왔고, 그 안에서 반복되는 업무를 AI 워크플로우와 사내 도구로 바꿔 왔습니다. 총 경력 4년 4개월.",
+      en: "I run advertising campaigns in beauty and fashion influencer (creator) marketing, and I turn the repetitive parts of that work into AI workflows and internal tools. 4 years 4 months of total experience.",
+    },
+    representative: {
+      ko: "대표 작업: 광고 문의 AI 업무 에이전트 · 광고 건별 운영 대시보드 · 글로벌 파트너 아웃리치 자동화.",
+      en: "Representative work: an AI work agent for ad inquiries, a per-campaign operations dashboard, and global partner outreach automation.",
+    },
+    roleNote: {
+      ko: "현재 직함은 Influencer Marketing Manager입니다. 아래 '관심 역할'은 직함이 아니라 관심 있는 방향이며, 각각 어느 사례가 근거인지 함께 적었습니다.",
+      en: "My current title is Influencer Marketing Manager. The 'roles of interest' below are directions I am interested in, not job titles. Each lists the case it rests on.",
+    },
+    interests: [
+      {
+        id: "creator-ops",
+        name: {
+          ko: "크리에이터·인플루언서 마케팅 운영 · 캠페인 운영",
+          en: "Creator / influencer marketing operations · campaign operations",
+        },
+        why: {
+          ko: "샌드박스네트워크에서 크리에이터 12팀 매니지먼트와 캠페인 운영, 아이스크리에이티브에서 크리에이터 광고 캠페인 기획·운영, 온더룩에서 최대 30팀 크리에이터와 광고를 운영했습니다. 딜 조건·2차 활용 권리 판단 기준 12개를 직접 정리했습니다.",
+          en: "I managed 12 creator teams and their campaigns at Sandbox Network, planned and ran creator ad campaigns at Ice Creative, and run ads with up to 30 creator teams at Onthelook. I wrote down the 12 criteria I use to judge deal terms and secondary-use rights.",
+        },
+        cases: ["ops-dashboard", "global-outreach"],
+      },
+      {
+        id: "marketing-ops",
+        name: {
+          ko: "마케팅·비즈니스 운영 · 운영 PM",
+          en: "Marketing / business operations · operations PM",
+        },
+        why: {
+          ko: "광고 건의 진행을 7단계로 나눠 팀이 같은 화면을 보게 했고, 사람마다 달랐던 판단 기준 12개를 문서로 고정해 팀 공용 기준으로 넘겼습니다.",
+          en: "I split campaign progress into seven stages so the team looks at one screen, and I fixed 12 judgment criteria, which used to differ by person, into documents that the team shares.",
+        },
+        cases: ["ops-dashboard", "work-agent"],
+      },
+      {
+        id: "ai-product",
+        name: {
+          ko: "AI 서비스·프로덕트 기획",
+          en: "AI service / product planning",
+        },
+        why: {
+          ko: "반복되는 병목을 찾아, AI가 판단할 일·운영 기준으로 고정할 일·사람이 승인할 일을 나누어 설계했습니다. 그 구분을 눌러 볼 수 있는 가상 데이터 데모로도 만들었습니다.",
+          en: "I found a repeated bottleneck and designed which parts the AI judges, which parts are fixed as operating rules, and which parts a person approves. I also built that split as a click-through demo on fictional data.",
+        },
+        cases: ["work-agent", "global-outreach"],
+      },
+      {
+        id: "ai-automation",
+        name: {
+          ko: "AI 업무 자동화 · 워크플로우 구현",
+          en: "AI work automation · workflow implementation",
+        },
+        why: {
+          ko: "광고 문의 처리 에이전트를 혼자 설계·구축·검증했고(요청 분류, 운영 기준 12개, 자동 실행 5개, 사람 승인 단계), 해외 메일 템플릿과 발송 전 검토 흐름을 만들어 운영합니다.",
+          en: "I designed, built and validated the ad-inquiry agent on my own (request sorting, 12 operating rules, 5 scheduled runs, a human approval step), and I run an outreach flow with mail templates and a check before sending.",
+        },
+        cases: ["work-agent", "global-outreach"],
+      },
+    ],
+    skills: [
+      {
+        area: { ko: "LLM 워크플로우 · 프롬프트 · 평가", en: "LLM workflow · prompts · evaluation" },
+        text: {
+          ko: "광고 문의 AI 업무 에이전트에서 요청 분류, 운영 기준 12개, AI 초안, 사람 승인 흐름을 설계·구축했고, 가상 대화 10건으로 결과를 대조 테스트했습니다.",
+          en: "In the ad-inquiry AI work agent I designed and built request sorting, 12 operating rules, AI drafts and the human approval flow, and compared its output on ten fictional conversations.",
+        },
+        cases: ["work-agent"],
+      },
+      {
+        area: { ko: "정해진 시간에 도는 자동 실행", en: "Scheduled automatic runs" },
+        text: {
+          ko: "같은 에이전트에서 정해진 시간마다 실행되는 작업 5개를 구성했습니다.",
+          en: "I set up five tasks that run at fixed times in the same agent.",
+        },
+        cases: ["work-agent"],
+      },
+      {
+        area: { ko: "내부 운영 도구", en: "Internal operations tools" },
+        text: {
+          ko: "광고 건별 7단계 운영 대시보드를 설계·구축해 팀에 적용했습니다. 구현 도구는 사내 도구라 공개하지 않습니다.",
+          en: "I designed and built a seven-stage per-campaign dashboard and rolled it out to the team. The implementation stack is an internal tool and is not published.",
+        },
+        cases: ["ops-dashboard"],
+      },
+      {
+        area: { ko: "다국어 메일 템플릿 · 발송 전 검토", en: "Multilingual mail templates · review before sending" },
+        text: {
+          ko: "KO·EN·ZH 메일 한 벌 템플릿과 발송 전 검토 단계를 구성했습니다. 이는 템플릿 구성이며 세 언어의 업무 숙련도를 뜻하지 않습니다.",
+          en: "I set up one KO/EN/ZH mail template set with a review step before sending. This describes template setup, not working proficiency in three languages.",
+        },
+        cases: ["global-outreach"],
+      },
+    ],
+    skillsNote: {
+      ko: "위 '기술' 목록은 업무에서 쓰는 도구입니다. 사례별 사용 범위는 각 사례 페이지에 적힌 것만 공개합니다.",
+      en: "The stack list above is what I use at work. Per-case usage is published only as written on each case page.",
+    },
+    labels: {
+      home: { ko: "홈", en: "Home" },
+      profile: { ko: "프로필", en: "Profile" },
+      projects: { ko: "사례", en: "Cases" },
+      contact: { ko: "연락", en: "Contact" },
+      fullSite: { ko: "라이브 데모가 있는 전체 사이트", en: "Full site with live demos" },
+      currentRole: { ko: "현재 직함 · 소속", en: "Current title · employer" },
+      since: { ko: "2026.02 – 현재", en: "Feb 2026 – Present" },
+      interests: { ko: "관심 역할과 근거 사례", en: "Roles of interest and the cases behind them" },
+      careers: { ko: "경력", en: "Career" },
+      stack: { ko: "기술과 사용 범위", en: "Stack and where it is used" },
+      metrics: { ko: "대표 결과", en: "Headline results" },
+      cases: { ko: "대표 사례 3건", en: "Three representative cases" },
+      readCase: { ko: "사례 전체 보기", en: "Read the full case" },
+      readProfile: { ko: "전체 프로필 보기", en: "Read the full profile" },
+      role: { ko: "본인 역할", en: "My role" },
+      solved: { ko: "해결한 일", en: "What it solves" },
+      result: { ko: "핵심 결과", en: "Key results" },
+      problem: { ko: "문제 (AS-IS)", en: "Problem (AS-IS)" },
+      contribution: { ko: "본인 기여와 설계", en: "My contribution and design" },
+      flow: { ko: "처리 흐름", en: "Flow" },
+      tech: { ko: "기술 사용 범위", en: "Technology used" },
+      status: { ko: "상태", en: "Status" },
+      results: { ko: "결과와 측정 조건", en: "Results and how they were measured" },
+      tests: { ko: "별도 테스트 기록 (가상 대화 10건)", en: "Separate test record (ten fictional conversations)" },
+      limits: { ko: "한계와 확인할 점", en: "Limits and what to check" },
+      evidence: { ko: "근거 자료", en: "Evidence" },
+      related: { ko: "연결되는 관심 역할", en: "Roles of interest this supports" },
+      otherCases: { ko: "다른 사례", en: "Other cases" },
+      updated: { ko: "최종 갱신", en: "Last updated" },
+      before: { ko: "전", en: "Before" },
+      after: { ko: "후", en: "After" },
+      group: { ko: "항목", en: "Item" },
+      demoNote: { ko: "가상 데이터", en: "Fictional data" },
+      lang: { ko: "언어", en: "Language" },
+      toKo: { ko: "한국어", en: "한국어" },
+      toEn: { ko: "English", en: "English" },
+      skip: { ko: "본문으로 건너뛰기", en: "Skip to content" },
+      theme: { ko: "테마 전환", en: "Toggle theme" },
+      footer: {
+        ko: "모든 수치는 실제 업무 기록 기준 · 회사 내부 자료·비공개 데이터 없음 · 데모는 가상 데이터",
+        en: "Figures come from actual work records · no company-internal or private data · demos use fictional data",
+      },
+    },
+  },
+
+  caseDetails: [
+    {
+      id: "ops-dashboard",
+      slug: "campaign-operations",
+      title: {
+        ko: "광고 건별 실시간 운영 대시보드 — 7단계 한 화면",
+        en: "Per-campaign operations dashboard — seven stages on one screen",
+      },
+      desc: {
+        ko: "카톡·메일·개인 메모에 흩어진 광고 진행 현황을 7단계 한 화면으로 모은 사내 운영 대시보드. 설계·구축·팀 적용 사례.",
+        en: "An internal operations dashboard that gathers ad-campaign status scattered across chat, mail and personal notes into seven stages on one screen. Design, build and team rollout.",
+      },
+      solved: {
+        ko: "카톡·메일·개인 메모에 흩어진 광고 진행 현황을 7단계 한 화면에 모았습니다. 팀과 TF가 같은 화면을 봅니다.",
+        en: "I gathered campaign status scattered across chat, mail and personal notes into seven stages on one screen. The team and the task force look at the same view.",
+      },
+      status: {
+        ko: "사내 실무 적용 중 (2026.02 – 현재). 사내 도구라 실제 화면과 데이터는 공개하지 않으며, 홈의 라이브 데모는 같은 구조를 가상 데이터로 다시 만든 것입니다.",
+        en: "In use at work (Feb 2026 – present). It is an internal tool, so the real screens and data are not published. The live demo on the home page rebuilds the same structure with fictional data.",
+      },
+      contribution: [
+        {
+          ko: "광고 한 건의 진행을 신규 문의 → 금액 협의 → 적합성 검토 → 사람 승인 → 계약 진행 → 대금 지급 대기 → 완료의 7단계로 설계했습니다.",
+          en: "I designed the progress of one campaign as seven stages: new inquiry, amount talks, fit check, human approval, contracting, awaiting payment, closed.",
+        },
+        {
+          ko: "사람 승인은 고액·예외 건에만 두어, 모든 건이 승인 대기로 쌓이지 않게 했습니다.",
+          en: "I limited human approval to high-value and exception cases so that not every campaign waits in an approval queue.",
+        },
+        {
+          ko: "상단 숫자를 자동 집계하고, 담당자가 바뀌면 링크 하나로 인수인계하며, 새 입력 칸을 만들지 않도록 구성했습니다.",
+          en: "I made the top-line counts add up automatically, made an owner change a one-link handover, and added no new input fields.",
+        },
+        {
+          ko: "구축한 뒤 팀에 적용했고, 팀과 TF가 같은 화면으로 진행을 확인합니다.",
+          en: "After building it I rolled it out to the team, and the team and the task force check progress on the same screen.",
+        },
+      ],
+      tech: [
+        {
+          ko: "7단계 상태 보드, 상단 숫자 자동 집계, 담당자 인수인계 링크. 구현에 쓴 도구는 사내 도구라 이 사이트에 적지 않았습니다.",
+          en: "A seven-stage status board, automatic top-line counts and a handover link. The tools used to build it are an internal matter and are not listed on this site.",
+        },
+      ],
+      conditions: {
+        ko: "이 사례의 결과는 업무 방식의 전후 변화(정성)로 기록했습니다. 시간 단축 같은 정량 수치는 게재하지 않습니다.",
+        en: "The results of this case are recorded as before-and-after changes in how the work is done (qualitative). No time-saving figure is published.",
+      },
+      limits: [
+        {
+          ko: "팀 도구이므로 결과는 팀 전체의 업무 방식 변화이며, 개인 성과 수치가 아닙니다.",
+          en: "It is a team tool, so the results describe a change in how the whole team works, not a personal performance figure.",
+        },
+        {
+          ko: "실제 화면·캠페인 데이터는 공개하지 않습니다. 확인 가능한 것은 가상 데이터 데모입니다.",
+          en: "Real screens and campaign data are not published. What you can inspect is the fictional-data demo.",
+        },
+      ],
+      links: [
+        { label: { ko: "라이브 데모: 응대 트래킹 보드 (가상 데이터)", en: "Live demo: campaign tracking board (fictional data)" }, href: "index.html#demos", home: true },
+      ],
+      roles: ["creator-ops", "marketing-ops"],
+    },
+
+    {
+      id: "global-outreach",
+      slug: "global-outreach",
+      title: {
+        ko: "글로벌 파트너 아웃리치 자동화 — KO·EN·ZH 템플릿과 발송 전 검토",
+        en: "Global partner outreach — KO/EN/ZH templates with a check before sending",
+      },
+      desc: {
+        ko: "언어마다 새로 쓰던 해외 파트너 메일을 KO·EN·ZH 한 벌 템플릿과 발송 전 검토 단계로 바꾼 아웃리치 흐름. 설계·구축·운영 사례.",
+        en: "An outreach flow that replaces rewriting partner mails per language with one KO/EN/ZH template set and a review step before sending. Design, build and operation.",
+      },
+      solved: {
+        ko: "언어마다 새로 쓰던 해외 메일을 KO·EN·ZH 한 벌로 만들고, 발송 전 검토 단계를 두었습니다. 컨택과 팔로업이 단계별 흐름으로 돌아갑니다.",
+        en: "I turned mails that were rewritten per language into one KO/EN/ZH set and added a review step before sending. Contact and follow-up now run as a staged flow.",
+      },
+      status: {
+        ko: "사내 실무 운영 중 (2026.02 – 현재). 홈의 라이브 데모와 영문 데모(partner-ops-demo)는 가상 데이터입니다.",
+        en: "In operation at work (Feb 2026 – present). The live demo on the home page and the English demo (partner-ops-demo) use fictional data.",
+      },
+      contribution: [
+        {
+          ko: "파트너 목록 → 템플릿 → 발송 전 검토 → 첫 메일 → 후속 메일 → 회신 → 미팅 조율의 7단계 흐름을 설계했습니다.",
+          en: "I designed a seven-stage flow: partner list, template, review before sending, first mail, follow-up, reply, meeting set.",
+        },
+        {
+          ko: "같은 메일을 KO·EN·ZH 한 벌 템플릿으로 구성해 언어마다 새로 쓰지 않게 했습니다.",
+          en: "I built the same mail as one KO/EN/ZH template set so it is not rewritten for each language.",
+        },
+        {
+          ko: "발송 전에 조건과 톤을 확인하는 검토 단계를 필수 관문으로 두었습니다.",
+          en: "I made a review of terms and tone a required gate before anything is sent.",
+        },
+        {
+          ko: "파트너별 다음 할 일을 단계에 따라 보이게 해, 팔로업을 기억에 맡기지 않게 했습니다.",
+          en: "I made the next step per partner visible by stage so follow-up no longer depends on memory.",
+        },
+      ],
+      tech: [
+        {
+          ko: "KO·EN·ZH 메일 템플릿 한 벌, 발송 전 검토 단계, 파트너별 다음 할 일 표시. 구현에 쓴 도구는 이 사이트에 적지 않았습니다.",
+          en: "One KO/EN/ZH mail template set, a review step before sending, and a next-step view per partner. The tools used are not listed on this site.",
+        },
+      ],
+      conditions: {
+        ko: "이 사례의 결과는 업무 방식의 전후 변화(정성)로 기록했습니다. 회신율·미팅 성사 수 같은 성과 수치는 게재하지 않습니다.",
+        en: "The results of this case are recorded as before-and-after changes in how the work is done (qualitative). Figures such as reply rate or meetings booked are not published.",
+      },
+      limits: [
+        {
+          ko: "KO·EN·ZH는 메일 템플릿 구성을 뜻하며, 세 언어의 업무 숙련도를 나타내지 않습니다.",
+          en: "KO/EN/ZH refers to how the mail templates are set up. It does not state working proficiency in three languages.",
+        },
+        {
+          ko: "데모는 가상 파트너와 가상 금액만 사용하며 실제 발송·저장은 없습니다.",
+          en: "The demos use fictional partners and amounts only. Nothing is sent or stored.",
+        },
+      ],
+      links: [
+        { label: { ko: "라이브 데모: 아웃리치 트래커 (가상 데이터)", en: "Live demo: outreach tracker (fictional data)" }, href: "index.html#demos", home: true },
+        { label: { ko: "영문 데모: Cross-Border Partner Operations (샘플 데이터)", en: "English demo: Cross-Border Partner Operations (sample data)" }, href: "partner-ops-demo/", home: false },
+      ],
+      roles: ["creator-ops", "ai-product", "ai-automation"],
+    },
+
+    {
+      id: "work-agent",
+      slug: "advertising-agent",
+      title: {
+        ko: "광고 문의 AI 업무 에이전트 — 12개 기준 검증과 사람 승인",
+        en: "Ad-inquiry AI work agent — 12 criteria checked, human approval kept",
+      },
+      desc: {
+        ko: "제각각인 광고 문의를 8가지 업무로 분류하고 12개 운영 기준으로 검증해 제안서 초안을 만드는 AI 업무 에이전트. 단독 설계·구축·검증 사례.",
+        en: "An AI work agent that sorts ad inquiries in every shape into eight kinds of work, checks them against 12 operating rules and drafts a proposal. Designed, built and validated solo.",
+      },
+      solved: {
+        ko: "제안서 1건을 직접 쓰던 약 1시간을, AI가 만든 초안을 사람이 확인하는 3~5분으로 바꿨습니다. 돈과 외부 발송은 사람이 승인합니다.",
+        en: "I turned about an hour of writing one proposal by hand into a three-to-five-minute check of an AI-made draft. A person approves money and anything outbound.",
+      },
+      status: {
+        ko: "사내 실무 적용 중 (2026.02 – 현재), 도입 초기. 사람이 쓴 결과와 계속 대조하고 있습니다. 홈의 규칙 판정 시뮬레이터는 가상 데이터 데모입니다.",
+        en: "In use at work (Feb 2026 – present), at an early stage. I keep comparing it with human-made results. The rule-check simulator on the home page is a fictional-data demo.",
+      },
+      contribution: [
+        {
+          ko: "설계·구축·검증을 혼자 했습니다.",
+          en: "I did the design, build and validation on my own.",
+        },
+        {
+          ko: "요청 수신 → 8가지 업무로 분류 → 운영 기준 12개 → 자동 실행 5개 → AI 판정·초안 → 사람 최종 승인 → 발송·기록의 7단계 흐름을 설계했습니다.",
+          en: "I designed a seven-stage flow: intake, sorting into eight kinds of work, 12 operating rules, five scheduled runs, AI judgment and draft, final human approval, send and log.",
+        },
+        {
+          ko: "머릿속에만 있던 판단 기준 12개를 문서·프롬프트·코드로 고정했습니다.",
+          en: "I fixed 12 judgment criteria, which lived only in my head, into documents, prompts and code.",
+        },
+        {
+          ko: "금액과 대금 지급 조건, 외부 발송은 AI가 확정하지 않고 사람이 승인하도록 정했습니다.",
+          en: "I set the rule that the AI never finalizes amounts, payment terms or outbound messages; a person approves them.",
+        },
+        {
+          ko: "처음엔 내 업무였던 것을 팀 공용 표준으로 넘겼습니다.",
+          en: "What began as my own task became a team-wide standard.",
+        },
+      ],
+      tech: [
+        {
+          ko: "LLM과 연계한 AI 판정·초안 작성, 문서·프롬프트·코드로 고정한 운영 기준 12개, 정해진 시간마다 실행되는 자동 작업 5개, 업무 8종 분류. 어떤 도구를 어디에 썼는지의 세부는 이 사이트에 적지 않았습니다. 업무에서 쓰는 도구 목록은 프로필 페이지에 있습니다.",
+          en: "AI judgment and drafting wired to an LLM, 12 operating rules fixed in documents, prompts and code, five tasks that run at fixed times, and sorting into eight kinds of work. Which tool is used where is not detailed on this site. The tools I use at work are listed on the profile page.",
+        },
+      ],
+      conditions: {
+        ko: "'1시간 → 3~5분'은 제안서 초안 1건 기준이며, 직접 쓰던 시간과 AI 초안을 사람이 확인하는 시간을 비교한 값입니다. AI가 초안을 만드는 시간, 측정 기간, 표본 수는 이 사이트에 적지 않았습니다. 아래 테스트는 실제 업무가 아니라 가상 대화 10건으로 한 것이며, 실서비스의 일반 정확도가 아닙니다.",
+        en: "'1 hr → 3–5 min' is per proposal draft: the time I used to spend writing it versus the time a person spends checking the AI draft. The time the AI takes to draft, the measurement period and the sample size are not stated on this site. The test below used ten fictional conversations, not real work, and is not a general accuracy figure for production use.",
+      },
+      limits: [
+        {
+          ko: "도입 초기이며 사람이 쓴 결과와 계속 대조 중입니다.",
+          en: "It is still early, and I keep comparing it with human-made results.",
+        },
+        {
+          ko: "테스트는 가상 대화 10건입니다. 같은 조건으로 두 번 돌린 점수가 8~10점 사이로 달라, 단일 수치가 아니라 범위로 읽어야 합니다.",
+          en: "The test used ten fictional conversations. Two runs under the same settings scored between 8 and 10, so read it as a range, not a single number.",
+        },
+        {
+          ko: "'팀 공용 표준'은 팀이 쓰는 상태를 가리키며, 사용 인원이나 사용 빈도 수치는 게재하지 않습니다.",
+          en: "'Team-wide standard' describes that the team uses it. Headcount and usage frequency are not published.",
+        },
+      ],
+      links: [
+        { label: { ko: "라이브 데모: 12개 기준 규칙 판정 시뮬레이터 (가상 데이터)", en: "Live demo: 12-rule check simulator (fictional data)" }, href: "index.html#demos", home: true },
+      ],
+      roles: ["ai-product", "ai-automation", "marketing-ops"],
+    },
   ],
 };
