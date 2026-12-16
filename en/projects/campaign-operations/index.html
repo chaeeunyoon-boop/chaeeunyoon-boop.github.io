@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Per-campaign operations dashboard — seven stages on one screen | Chaeeun Yun</title>
+<meta name="description" content="An internal operations dashboard that gathers ad-campaign status scattered across chat, mail and personal notes into seven stages on one screen. Design, build and team rollout." />
+<link rel="canonical" href="https://chaeeunyun.dev/en/projects/campaign-operations/" />
+<link rel="alternate" hreflang="ko" href="https://chaeeunyun.dev/projects/campaign-operations/" />
+<link rel="alternate" hreflang="en" href="https://chaeeunyun.dev/en/projects/campaign-operations/" />
+<link rel="alternate" hreflang="x-default" href="https://chaeeunyun.dev/projects/campaign-operations/" />
+<meta property="og:title" content="Per-campaign operations dashboard — seven stages on one screen | Chaeeun Yun" />
+<meta property="og:description" content="An internal operations dashboard that gathers ad-campaign status scattered across chat, mail and personal notes into seven stages on one screen. Design, build and team rollout." />
+<meta property="og:type" content="article" />
+<meta property="og:url" content="https://chaeeunyun.dev/en/projects/campaign-operations/" />
+<meta property="og:site_name" content="Chaeeun Yun — Portfolio" />
+<meta property="og:locale" content="en_US" />
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"CreativeWork","name":"Per-campaign operations dashboard — seven stages on one screen","description":"An internal operations dashboard that gathers ad-campaign status scattered across chat, mail and personal notes into seven stages on one screen. Design, build and team rollout.","url":"https://chaeeunyun.dev/en/projects/campaign-operations/","inLanguage":"en","dateModified":"2026-12-12","author":{"@id":"https://chaeeunyun.dev/#person","@type":"Person","name":"Chaeeun Yun"},"isPartOf":{"@type":"ProfilePage","url":"https://chaeeunyun.dev/en/profile/"}}</script>
+<script>(function(){try{var t=localStorage.getItem("ax.theme");if(t!=="dark"&&t!=="light"){t=matchMedia("(prefers-color-scheme: light)").matches?"light":"dark"}document.documentElement.setAttribute("data-theme",t)}catch(e){}})();</script>
+<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin />
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css" />
+<link rel="stylesheet" href="../../../styles.css?v=15" />
+<link rel="stylesheet" href="../../../pages.css?v=1" />
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230b0e14'/%3E%3Ctext x='32' y='43' font-family='monospace' font-size='30' fill='%233ddc97' text-anchor='middle'%3ECY%3C/text%3E%3C/svg%3E" />
+</head>
+<body class="subpage">
+<a class="skip" href="#main">Skip to content</a>
+<header class="topbar">
+  <div class="wrap topbar__inner">
+    <a class="brand" href="../../../en/">
+      <span class="brand__mark">CY</span>
+      <span class="brand__text"><strong>Chaeeun Yun</strong><em>Creator &amp; marketing operations · AI workflow building</em></span>
+    </a>
+    <nav class="nav" aria-label="Pages"><a href="../../../en/">Home</a><a href="../../../en/profile/" aria-current="page">Profile</a><a href="../../../en/profile/#contact">Contact</a></nav>
+    <div class="toggles">
+      <div class="seg" role="group" aria-label="Language"><a class="seg__btn" href="../../../projects/campaign-operations/" hreflang="ko" lang="ko" data-setlang="ko">KO</a><a class="seg__btn is-active" href="./" hreflang="en" lang="en" data-setlang="en" aria-current="true">EN</a></div>
+      <button type="button" id="themeToggle" class="iconbtn" aria-label="Toggle theme" title="Toggle theme">
+        <svg class="i-sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.6v2.2M12 19.2v2.2M2.6 12h2.2M19.2 12h2.2M5.3 5.3l1.6 1.6M17.1 17.1l1.6 1.6M18.7 5.3l-1.6 1.6M6.9 17.1l-1.6 1.6"/></svg>
+        <svg class="i-moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.2A8.2 8.2 0 0 1 9.8 4a8.4 8.4 0 1 0 10.2 10.2z"/></svg>
+      </button>
+    </div>
+  </div>
+</header>
+<main id="main">
+<section class="section subhero"><div class="wrap"><nav class="crumbs" aria-label="Breadcrumb"><a href="../../../en/">Home</a> / <a href="../../../en/profile/">Profile</a> / <span>Cases 01</span></nav><p class="eyebrow mono">CASE 01 · Internal tool · team collaboration</p><h1>Per-campaign operations dashboard — seven stages on one screen</h1><p class="subhero__sub">Status scattered across chat, mail and notes → seven stages on one screen. Team and task force see the same view.</p><dl class="kv"><div><dt>My role</dt><dd>Design, build, rollout</dd></div><div><dt>Employer · period</dt><dd>Onthelook · MCN Team · Feb 2026 – Present</dd></div><div><dt>Status</dt><dd>In use at work (Feb 2026 – present). It is an internal tool, so the real screens and data are not published. The live demo on the home page rebuilds the same structure with fictional data.</dd></div></dl></div></section><section class="section section--alt"><div class="wrap"><header class="section__head" id="problem"><h2>Problem (AS-IS)</h2></header><ul class="bullets"><li>Notes scattered across chat, mail and memos — only the owner knows</li><li>The same check every meeting; deadlines and approvals invisible</li><li>When the owner changes, explaining from scratch</li></ul></div></section><section class="section "><div class="wrap"><header class="section__head" id="contribution"><h2>My contribution and design</h2></header><ul class="bullets"><li>I designed the progress of one campaign as seven stages: new inquiry, amount talks, fit check, human approval, contracting, awaiting payment, closed.</li><li>I limited human approval to high-value and exception cases so that not every campaign waits in an approval queue.</li><li>I made the top-line counts add up automatically, made an owner change a one-link handover, and added no new input fields.</li><li>After building it I rolled it out to the team, and the team and the task force check progress on the same screen.</li></ul><h3>Flow</h3><ol class="flowlist"><li><strong>New inquiry</strong> <span>Logged on arrival</span></li><li><strong>Amount talks</strong> <span>Budget, terms</span></li><li><strong>Fit check</strong> <span>12 criteria checked</span></li><li class="is-gate"><strong>Human approval</strong> <span>High value, exceptions</span> <em>human approval point</em></li><li><strong>Contracting</strong> <span>Dates, rights</span></li><li><strong>Awaiting payment</strong> <span>Settlement check</span></li><li><strong>Closed</strong> <span>Report archived</span></li></ol><p class="chips"><span>Counts auto-summed</span><span>Owner change = one link</span><span>No new fields</span></p></div></section><section class="section section--alt"><div class="wrap"><header class="section__head" id="tech"><h2>Technology used</h2></header><ul class="bullets"><li>A seven-stage status board, automatic top-line counts and a handover link. The tools used to build it are an internal matter and are not listed on this site.</li></ul></div></section><section class="section "><div class="wrap"><header class="section__head" id="results"><h2>Results and how they were measured</h2></header><table class="rtable"><thead><tr><th>Item</th><th>Before</th><th>After</th></tr></thead><tbody><tr><th scope="row">Campaign status</th><td>Chat &amp; mail</td><td><strong>One screen</strong></td></tr><tr><th scope="row">Status checks</th><td>Checked every meeting</td><td><strong>Decided on sight</strong></td></tr><tr><th scope="row">Owner change</th><td>Verbal handover</td><td><strong>One link</strong></td></tr></tbody></table><p class="cond">The results of this case are recorded as before-and-after changes in how the work is done (qualitative). No time-saving figure is published.</p></div></section><section class="section section--alt"><div class="wrap"><header class="section__head" id="limits"><h2>Limits and what to check</h2></header><ul class="bullets"><li>It is a team tool, so the results describe a change in how the whole team works, not a personal performance figure.</li><li>Real screens and campaign data are not published. What you can inspect is the fictional-data demo.</li></ul></div></section><section class="section "><div class="wrap"><header class="section__head" id="evidence"><h2>Evidence</h2></header><ul class="plain"><li><a href="../../../#demos">Live demo: campaign tracking board (fictional data)</a></li></ul><h3>Roles of interest this supports</h3><ul class="plain"><li>Creator / influencer marketing operations · campaign operations</li><li>Marketing / business operations · operations PM</li></ul><p class="note">My current title is Influencer Marketing Manager. The 'roles of interest' below are directions I am interested in, not job titles. Each lists the case it rests on.</p></div></section><section class="section section--alt section--contact"><div class="wrap"><h3>Other cases</h3><ul class="plain"><li><a href="../../../en/projects/global-outreach/">02 Global partner outreach — KO/EN/ZH templates with a check before sending</a></li><li><a href="../../../en/projects/advertising-agent/">03 Ad-inquiry AI work agent — 12 criteria checked, human approval kept</a></li></ul><p class="subhero__links"><a class="btn" href="../../../en/profile/"><span>Read the full profile</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h15M13 6l6 6-6 6"/></svg></a></p></div></section>
+</main>
+<footer class="footer">
+  <div class="wrap footer__inner">
+    <p class="mono">© <span id="year">2026</span> Chaeeun Yun · Last updated 2026-12-12</p>
+    <p class="mono footer__meta">Figures come from actual work records · no company-internal or private data · demos use fictional data</p>
+  </div>
+</footer>
+<script src="../../../page.js?v=1"></script>
+</body>
+</html>

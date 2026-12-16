@@ -844,8 +844,18 @@
     });
   }
 
+  /* 프로필 요약과 사례 카드는 site-html.js(정적 생성기와 공용)가 만든 HTML을 그대로 씁니다. */
+  function renderStaticBlocks() {
+    if (!window.SiteHTML) return;
+    var p = document.getElementById("profileApp");
+    if (p) p.innerHTML = SiteHTML.profileBlock(SITE, state.lang, { root: "" });
+    var c = document.getElementById("caseCards");
+    if (c) c.innerHTML = SiteHTML.caseCards(SITE, state.lang, { root: "" });
+  }
+
   function renderAll() {
     applyLabels();
+    renderStaticBlocks();
     renderMetrics();
     renderRail();
     renderPanel();
