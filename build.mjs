@@ -80,16 +80,33 @@ function profileLd(lang, url) {
   return jsonLd({ "@type": "ProfilePage", url, inLanguage: LANG_ATTR[lang], dateModified: P.updated, mainEntity: personNode(lang) });
 }
 function projectLd(lang, d, url) {
-  return jsonLd({
+  const work = {
     "@type": "CreativeWork",
+    "@id": `${url}#case`,
     name: tx(d.title, lang),
     description: tx(d.desc, lang),
+    abstract: d.answer ? tx(d.answer.a, lang) : undefined,
     url,
     inLanguage: LANG_ATTR[lang],
     dateModified: P.updated,
     author: { "@id": `${BASE}/#person`, "@type": "Person", name: tx(P.name, lang) },
     isPartOf: { "@type": "ProfilePage", url: urls.profile(lang) },
-  });
+  };
+  if (!d.faq || !d.faq.length) return jsonLd(work);
+  /* FAQPage: 화면의 '자주 묻는 질문'과 같은 문장만 넣는다 */
+  const faq = {
+    "@type": "FAQPage",
+    "@id": `${url}#faq`,
+    url,
+    inLanguage: LANG_ATTR[lang],
+    about: { "@id": `${url}#case` },
+    mainEntity: d.faq.map((f) => ({
+      "@type": "Question",
+      name: tx(f.q, lang),
+      acceptedAnswer: { "@type": "Answer", text: tx(f.a, lang) },
+    })),
+  };
+  return jsonLd({ "@graph": [work, faq] });
 }
 
 /* ---------- <head> 메타 ---------- */
@@ -218,7 +235,7 @@ ${headHtml}
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin />
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css" />
 <link rel="stylesheet" href="${r}styles.css?v=15" />
-<link rel="stylesheet" href="${r}pages.css?v=1" />
+<link rel="stylesheet" href="${r}pages.css?v=2" />
 <link rel="icon" href="${FAVICON}" />
 </head>
 <body class="subpage">
@@ -389,14 +406,16 @@ function buildProject(lang, d) {
     `<div><dt>${esc(tx({ ko: "소속 · 기간", en: "Employer · period" }, lang))}</dt><dd>${esc(tx(c.org, lang))} · ${esc(tx(c.period, lang))}</dd></div>` +
     `<div><dt>${esc(lab("status", lang))}</dt><dd>${esc(tx(d.status, lang))}</dd></div></dl>` +
     `</div></section>` +
+    (d.answer ? section("section--answer", h2("answer", tx(d.answer.q, lang), lab("answerEyebrow", lang)) + `<p class="answer">${esc(tx(d.answer.a, lang))}</p>`) : "") +
     section("section--alt", h2("problem", lab("problem", lang)) + `<ul class="bullets">${c.problem.bullets.map((b) => `<li>${esc(tx(b, lang))}</li>`).join("")}</ul>`) +
     section("", h2("contribution", lab("contribution", lang)) + `<ul class="bullets">${d.contribution.map((b) => `<li>${esc(tx(b, lang))}</li>`).join("")}</ul>` +
       `<h3>${esc(lab("flow", lang))}</h3>${flow}`) +
     section("section--alt", h2("tech", lab("tech", lang)) + `<ul class="bullets">${d.tech.map((b) => `<li>${esc(tx(b, lang))}</li>`).join("")}</ul>`) +
     section("", h2("results", lab("results", lang)) + results + tests) +
     section("section--alt", h2("limits", lab("limits", lang)) + `<ul class="bullets">${d.limits.map((b) => `<li>${esc(tx(b, lang))}</li>`).join("")}</ul>`) +
-    section("", h2("evidence", lab("evidence", lang)) + links + `<h3>${esc(lab("related", lang))}</h3>${roles}`) +
-    section("section--alt section--contact", `<h3>${esc(lab("otherCases", lang))}</h3><ul class="plain">${others}</ul>` +
+    (d.faq ? section("", h2("faq", lab("faq", lang)) + `<dl class="faq">${d.faq.map((f) => `<div><dt>${esc(tx(f.q, lang))}</dt><dd>${esc(tx(f.a, lang))}</dd></div>`).join("")}</dl>`) : "") +
+    section(d.faq ? "section--alt" : "", h2("evidence", lab("evidence", lang)) + links + `<h3>${esc(lab("related", lang))}</h3>${roles}`) +
+    section(d.faq ? "section--contact" : "section--alt section--contact", `<h3>${esc(lab("otherCases", lang))}</h3><ul class="plain">${others}</ul>` +
       `<p class="subhero__links"><a class="btn" href="${prefix}profile/"><span>${esc(lab("readProfile", lang))}</span>${arrow()}</a></p>`);
   const rel = (lang === "en" ? "en/" : "") + `projects/${d.slug}/index.html`;
   writeFile(rel, shell({

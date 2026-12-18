@@ -94,3 +94,11 @@
   .subpage .nav { display: none; }
   .subhero { padding: 44px 0 28px; }
 }
+
+/* ---------- 사례 상세: 짧은 답 · 자주 묻는 질문 ---------- */
+.section--answer { padding-top: 8px !important; }
+.answer { margin: 0; max-width: 70ch; padding: 4px 0 4px 18px; border-left: 3px solid var(--accent); font-size: 17px; line-height: 1.75; color: var(--text); }
+.faq { display: grid; gap: 1px; margin: 0; max-width: 920px; background: var(--line); border: 1px solid var(--line); border-radius: var(--radius-sm); overflow: hidden; }
+.faq > div { padding: 16px 18px; background: var(--surface); }
+.faq dt { font-weight: 700; color: var(--text); }
+.faq dd { margin: 6px 0 0; color: var(--muted); line-height: 1.75; max-width: 70ch; }

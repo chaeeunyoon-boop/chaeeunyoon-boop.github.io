@@ -1153,7 +1153,7 @@ const SITE = {
      수정 후에는 `node build.mjs` 를 실행하세요 (README 참고).
      ============================================================= */
   profile: {
-    updated: "2026-12-12",
+    updated: "2026-12-18",
     siteUrl: "https://chaeeunyun.dev",
     name: { ko: "윤채은", en: "Chaeeun Yun" },
     jobTitle: "Influencer Marketing Manager",
@@ -1290,6 +1290,8 @@ const SITE = {
       tests: { ko: "별도 테스트 기록 (가상 대화 10건)", en: "Separate test record (ten fictional conversations)" },
       limits: { ko: "한계와 확인할 점", en: "Limits and what to check" },
       evidence: { ko: "근거 자료", en: "Evidence" },
+      answerEyebrow: { ko: "짧은 답", en: "Short answer" },
+      faq: { ko: "자주 묻는 질문", en: "Frequently asked questions" },
       related: { ko: "연결되는 관심 역할", en: "Roles of interest this supports" },
       otherCases: { ko: "다른 사례", en: "Other cases" },
       updated: { ko: "최종 갱신", en: "Last updated" },
@@ -1370,6 +1372,28 @@ const SITE = {
       links: [
         { label: { ko: "라이브 데모: 응대 트래킹 보드 (가상 데이터)", en: "Live demo: campaign tracking board (fictional data)" }, href: "index.html#demos", home: true },
       ],
+      answer: {
+        q: { ko: "광고 진행 현황이 카톡·메일·메모에 흩어져 있을 때, 어떻게 한 화면으로 모았나요?", en: "How did I bring campaign status scattered across chat, mail and notes onto one screen?" },
+        a: { ko: "광고 한 건의 진행을 신규 문의부터 완료까지 7단계로 나누고, 새 입력 칸 없이 한 화면에 모았습니다. 상단 숫자는 자동으로 집계되고, 사람 승인은 고액·예외 건에만 두며, 담당자가 바뀌면 링크 하나로 인수인계합니다. 회의마다 하던 확인 대신, 팀과 TF가 같은 화면을 보고 판단합니다.", en: "I split the progress of one campaign into seven stages, from new inquiry to closed, and put them on one screen without adding any input fields. Top-line counts add up automatically, human approval is kept for high-value and exception cases only, and an owner change is a one-link handover. Instead of checking status in every meeting, the team and the task force look at the same screen and decide." },
+      },
+      faq: [
+        {
+          q: { ko: "7단계는 무엇인가요?", en: "What are the seven stages?" },
+          a: { ko: "신규 문의 → 금액 협의 → 적합성 검토 → 사람 승인 → 계약 진행 → 대금 지급 대기 → 완료입니다. 적합성 검토 단계에서 12개 기준을 확인합니다.", en: "New inquiry → amount talks → fit check → human approval → contracting → awaiting payment → closed. The fit check covers 12 criteria." },
+        },
+        {
+          q: { ko: "모든 건이 사람 승인을 거치나요?", en: "Does every campaign need human approval?" },
+          a: { ko: "아니요. 사람 승인은 고액·예외 건에만 둡니다. 모든 건이 승인 대기로 쌓이지 않게 하기 위해서입니다.", en: "No. Human approval is kept for high-value and exception cases only, so that not every campaign waits in an approval queue." },
+        },
+        {
+          q: { ko: "시간이 얼마나 줄었나요?", en: "How much time did it save?" },
+          a: { ko: "이 사례는 시간 단축 같은 정량 수치를 게재하지 않고, 업무 방식의 전후 변화로 기록했습니다. 응대 현황은 카카오톡·메일에서 한 화면으로, 진행 판단은 회의마다 확인하던 것에서 보고 판단하는 것으로, 담당자 변경은 구두 인수인계에서 링크 하나로 바뀌었습니다.", en: "No time-saving figure is published for this case; the results are recorded as before-and-after changes in how the work is done. Campaign status moved from chat and mail to one screen, status checks went from every meeting to deciding on sight, and an owner change went from a verbal handover to one link." },
+        },
+        {
+          q: { ko: "실제 화면을 볼 수 있나요?", en: "Can I see the real screens?" },
+          a: { ko: "사내 도구라 실제 화면과 데이터는 공개하지 않습니다. 홈의 라이브 데모가 같은 구조를 가상 데이터로 다시 만든 것입니다.", en: "It is an internal tool, so the real screens and data are not published. The live demo on the home page rebuilds the same structure with fictional data." },
+        },
+      ],
       roles: ["creator-ops", "marketing-ops"],
     },
 
@@ -1433,6 +1457,28 @@ const SITE = {
       links: [
         { label: { ko: "라이브 데모: 아웃리치 트래커 (가상 데이터)", en: "Live demo: outreach tracker (fictional data)" }, href: "index.html#demos", home: true },
         { label: { ko: "영문 데모: Cross-Border Partner Operations (샘플 데이터)", en: "English demo: Cross-Border Partner Operations (sample data)" }, href: "partner-ops-demo/", home: false },
+      ],
+      answer: {
+        q: { ko: "해외 파트너에게 보내는 메일을 언어마다 새로 쓰지 않으려면 어떻게 하나요?", en: "How do you stop rewriting partner mails for every language?" },
+        a: { ko: "같은 메일을 KO·EN·ZH 한 벌 템플릿으로 만들고, 보내기 전에 조건과 톤을 확인하는 검토 단계를 필수 관문으로 두었습니다. 파트너 목록부터 미팅 조율까지 7단계 흐름으로 돌리고, 파트너별 다음 할 일을 단계에 따라 보이게 해서 팔로업을 기억에 맡기지 않습니다.", en: "I built the same mail as one KO/EN/ZH template set and made a review of terms and tone a required gate before sending. Outreach runs as a seven-stage flow from partner list to meeting set, and the next step for each partner is visible by stage, so follow-up does not depend on memory." },
+      },
+      faq: [
+        {
+          q: { ko: "7단계 흐름은 무엇인가요?", en: "What is the seven-stage flow?" },
+          a: { ko: "파트너 목록 → 템플릿 → 발송 전 검토 → 첫 메일 → 후속 메일 → 회신 → 미팅 조율입니다.", en: "Partner list → template → review before sending → first mail → follow-up → reply → meeting set." },
+        },
+        {
+          q: { ko: "발송 전 검토에서는 무엇을 확인하나요?", en: "What does the review before sending check?" },
+          a: { ko: "메일의 조건과 톤입니다. 검토 없이 바로 보내지 않도록 필수 관문으로 두었습니다.", en: "The terms and the tone of the mail. It is a required gate, so nothing is sent without it." },
+        },
+        {
+          q: { ko: "세 언어를 모두 업무 수준으로 다루나요?", en: "Do you work in all three languages at a professional level?" },
+          a: { ko: "KO·EN·ZH는 메일 템플릿 구성을 뜻하며, 세 언어의 업무 숙련도를 나타내지 않습니다.", en: "KO/EN/ZH refers to how the mail templates are set up. It does not state working proficiency in three languages." },
+        },
+        {
+          q: { ko: "회신율 같은 성과 수치가 있나요?", en: "Are there figures such as reply rate?" },
+          a: { ko: "이 사례는 회신율·미팅 성사 수 같은 수치를 게재하지 않고, 업무 방식의 전후 변화로 기록했습니다. 메일 작성은 3개 언어 손작업에서 템플릿 한 벌로, 발송은 바로 발송에서 검토 후 발송으로, 팔로업은 기억 의존에서 단계별 다음 할 일로 바뀌었습니다.", en: "Figures such as reply rate or meetings booked are not published; the results are recorded as before-and-after changes in how the work is done. Writing went from three languages by hand to one template set, sending went from straight away to reviewed first, and follow-up went from memory to a next step per stage." },
+        },
       ],
       roles: ["creator-ops", "ai-product", "ai-automation"],
     },
@@ -1504,6 +1550,28 @@ const SITE = {
       ],
       links: [
         { label: { ko: "라이브 데모: 12개 기준 규칙 판정 시뮬레이터 (가상 데이터)", en: "Live demo: 12-rule check simulator (fictional data)" }, href: "index.html#demos", home: true },
+      ],
+      answer: {
+        q: { ko: "광고 문의 업무를 AI 에이전트에 맡길 때, 사람은 어디까지 판단하나요?", en: "When an AI agent handles ad inquiries, what does a person still decide?" },
+        a: { ko: "AI는 들어온 문의를 8가지 업무로 분류하고, 12개 운영 기준으로 검증해 제안서 초안을 만듭니다. 금액, 대금 지급 조건, 외부 발송은 AI가 확정하지 않고 사람이 최종 승인합니다. 이렇게 나눠서, 제안서 1건을 직접 쓰던 약 1시간이 AI 초안을 사람이 확인하는 3~5분이 되었습니다.", en: "The AI sorts each inquiry into one of eight kinds of work, checks it against 12 operating rules and drafts a proposal. It never finalizes amounts, payment terms or outbound messages; a person gives the final approval. With that split, about an hour of writing one proposal by hand became a three-to-five-minute check of the AI draft." },
+      },
+      faq: [
+        {
+          q: { ko: "12개 운영 기준은 무엇인가요?", en: "What are the 12 operating rules?" },
+          a: { ko: "카테고리 적합성, 예산 범위, 최소 금액, 타깃 시청자, 경쟁 브랜드 겹침, 콘텐츠 포맷, 준비 기간, 영상 재사용 기간, 광고 표시, 대금 지급 조건, 초상권·동의, 고액 승인입니다. 머릿속에만 있던 기준을 문서·프롬프트·코드로 고정했습니다.", en: "Category fit, budget range, minimum amount, target viewers, competing brand overlap, content format, prep time, video reuse period, ad disclosure, payment terms, consent, and large-amount approval. They lived only in my head before; I fixed them in documents, prompts and code." },
+        },
+        {
+          q: { ko: "'1시간 → 3~5분'은 어떻게 잰 값인가요?", en: "How was '1 hr → 3–5 min' measured?" },
+          a: { ko: "제안서 초안 1건 기준으로, 직접 쓰던 시간과 AI 초안을 사람이 확인하는 시간을 비교한 값입니다. AI가 초안을 만드는 시간, 측정 기간, 표본 수는 이 사이트에 적지 않았습니다.", en: "It is per proposal draft: the time I used to spend writing it versus the time a person spends checking the AI draft. The time the AI takes to draft, the measurement period and the sample size are not stated on this site." },
+        },
+        {
+          q: { ko: "AI 판단은 얼마나 정확한가요?", en: "How accurate is the AI's judgment?" },
+          a: { ko: "실서비스 정확도는 게재하지 않습니다. 가상 대화 10건으로 따로 테스트했을 때, 누구 차례인지·언제까지인지·사람 판단이 필요한지 세 가지를 모두 맞힌 건 9/10, 멈춰야 할 때 멈춘 건 3/3이었습니다. 같은 조건으로 두 번 돌린 점수가 8~10점 사이로 달라, 범위로 읽어야 합니다.", en: "No production accuracy figure is published. In a separate test on ten fictional conversations, it got all three of whose turn it is, by when, and whether a person must judge right in 9/10, and stopped when it should in 3/3. Two runs under the same settings scored between 8 and 10, so read it as a range." },
+        },
+        {
+          q: { ko: "팀에서도 쓰나요?", en: "Does the team use it?" },
+          a: { ko: "처음엔 제 업무였던 것을 팀 공용 표준으로 넘겼습니다. 사용 인원이나 빈도 수치는 게재하지 않으며, 도입 초기라 사람이 쓴 결과와 계속 대조하고 있습니다.", en: "What began as my own task became a team-wide standard. Headcount and usage frequency are not published, and since it is still early, I keep comparing it with human-made results." },
+        },
       ],
       roles: ["ai-product", "ai-automation", "marketing-ops"],
     },

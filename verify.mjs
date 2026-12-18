@@ -57,7 +57,9 @@ for (const lang of ["ko", "en"]) {
     ok(txt.includes(P.name[lang]), `${tag} 이름 본문`);
     /* JSON-LD 의 직함·이름·링크가 본문에 보이는지 */
     if (ld.length) {
-      const j = JSON.parse(ld[0][1]);
+      const root = JSON.parse(ld[0][1]);
+      const nodes = root["@graph"] || [root];
+      const j = nodes.find((n) => n.mainEntity && n["@type"] !== "FAQPage" || n.author) || nodes[0];
       const person = j.mainEntity || j.author;
       if (person) {
         ok(txt.includes(person.name), `${tag} JSON-LD name 이 본문에 보임`);
@@ -111,6 +113,17 @@ for (const lang of ["ko", "en"]) {
     for (const m of c.impact.metrics) ok(txt.includes(SITE_T(m.before, lang)) && txt.includes(SITE_T(m.after, lang)), `${tag} 결과 전/후`);
     for (const l of d.links) ok(txt.includes(SITE_T(l.label, lang)), `${tag} 근거 링크 ${SITE_T(l.label, lang)}`);
     if (d.id === "work-agent") for (const s of SITE.demos.evidence.stats) ok(txt.includes(s.value), `${tag} 테스트 ${s.value}`);
+    /* 짧은 답 · 자주 묻는 질문: 화면에 보이고, FAQPage 와 문장이 같은가 */
+    ok(d.answer && txt.includes(SITE_T(d.answer.q, lang)) && txt.includes(SITE_T(d.answer.a, lang)), `${tag} 짧은 답`);
+    ok(Array.isArray(d.faq) && d.faq.length >= 3, `${tag} FAQ 3개 이상`);
+    const html = read(rel);
+    const graph = JSON.parse(html.match(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/)[1])["@graph"] || [];
+    const faqLd = graph.find((n) => n["@type"] === "FAQPage");
+    ok(faqLd && faqLd.mainEntity.length === (d.faq || []).length, `${tag} FAQPage 질문 수`);
+    (d.faq || []).forEach((f, k) => {
+      ok(txt.includes(SITE_T(f.q, lang)) && txt.includes(SITE_T(f.a, lang)), `${tag} FAQ ${k + 1} 본문`);
+      ok(faqLd && faqLd.mainEntity[k].name === SITE_T(f.q, lang) && faqLd.mainEntity[k].acceptedAnswer.text === SITE_T(f.a, lang), `${tag} FAQ ${k + 1} = FAQPage`);
+    });
   });
 }
 function SITE_T(v, lang) { return ctx.SiteHTML.tx(v, lang); }
