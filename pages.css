@@ -98,7 +98,13 @@
 /* ---------- 사례 상세: 짧은 답 · 자주 묻는 질문 ---------- */
 .section--answer { padding-top: 8px !important; }
 .answer { margin: 0; max-width: 70ch; padding: 4px 0 4px 18px; border-left: 3px solid var(--accent); font-size: 17px; line-height: 1.75; color: var(--text); }
-.faq { display: grid; gap: 1px; margin: 0; max-width: 920px; background: var(--line); border: 1px solid var(--line); border-radius: var(--radius-sm); overflow: hidden; }
-.faq > div { padding: 16px 18px; background: var(--surface); }
-.faq dt { font-weight: 700; color: var(--text); }
-.faq dd { margin: 6px 0 0; color: var(--muted); line-height: 1.75; max-width: 70ch; }
+.faq { display: grid; gap: 1px; max-width: 920px; background: var(--line); border: 1px solid var(--line); border-radius: var(--radius-sm); overflow: hidden; }
+.faq details { background: var(--surface); }
+.faq summary { cursor: pointer; list-style: none; padding: 15px 44px 15px 18px; font-weight: 700; color: var(--text); position: relative; }
+.faq summary::-webkit-details-marker { display: none; }
+.faq summary::after { content: "+"; position: absolute; right: 18px; top: 13px; font-family: var(--mono); font-size: 18px; color: var(--accent); }
+.faq details[open] summary::after { content: "−"; }
+.faq summary:hover { background: var(--surface-2); }
+.faq summary:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
+.faq details p { margin: 0; padding: 0 18px 16px; color: var(--muted); line-height: 1.75; max-width: 70ch; }
+.textver { margin-top: 18px; }

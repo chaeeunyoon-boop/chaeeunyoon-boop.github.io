@@ -1,0 +1,35 @@
+# Chaeeun Yun (윤채은) — Portfolio
+
+> I run advertising campaigns in beauty and fashion influencer (creator) marketing, and I turn the repetitive parts of that work into AI workflows and internal tools. 4 years 4 months of total experience. Representative work: an AI work agent for ad inquiries, a per-campaign operations dashboard, and global partner outreach automation.
+
+Employer: Onthelook. My current title is Influencer Marketing Manager. The 'roles of interest' below are directions I am interested in, not job titles. Each lists the case it rests on.
+
+Facts on this site: Figures come from actual work records · no company-internal or private data · demos use fictional data. The Markdown files below carry the same facts as the human-readable pages, in plain text.
+
+## Cases (English)
+
+- [Per-campaign operations dashboard — seven stages on one screen](https://chaeeunyun.dev/en/projects/campaign-operations/index.md): An internal operations dashboard that gathers ad-campaign status scattered across chat, mail and personal notes into seven stages on one screen. Design, build and team rollout.
+- [Global partner outreach — KO/EN/ZH templates with a check before sending](https://chaeeunyun.dev/en/projects/global-outreach/index.md): An outreach flow that replaces rewriting partner mails per language with one KO/EN/ZH template set and a review step before sending. Design, build and operation.
+- [Ad-inquiry AI work agent — 12 criteria checked, human approval kept](https://chaeeunyun.dev/en/projects/advertising-agent/index.md): An AI work agent that sorts ad inquiries in every shape into eight kinds of work, checks them against 12 operating rules and drafts a proposal. Designed, built and validated solo.
+
+## 사례 (한국어)
+
+- [광고 건별 실시간 운영 대시보드 — 7단계 한 화면](https://chaeeunyun.dev/projects/campaign-operations/index.md): 카톡·메일·개인 메모에 흩어진 광고 진행 현황을 7단계 한 화면으로 모은 사내 운영 대시보드. 설계·구축·팀 적용 사례.
+- [글로벌 파트너 아웃리치 자동화 — KO·EN·ZH 템플릿과 발송 전 검토](https://chaeeunyun.dev/projects/global-outreach/index.md): 언어마다 새로 쓰던 해외 파트너 메일을 KO·EN·ZH 한 벌 템플릿과 발송 전 검토 단계로 바꾼 아웃리치 흐름. 설계·구축·운영 사례.
+- [광고 문의 AI 업무 에이전트 — 12개 기준 검증과 사람 승인](https://chaeeunyun.dev/projects/advertising-agent/index.md): 제각각인 광고 문의를 8가지 업무로 분류하고 12개 운영 기준으로 검증해 제안서 초안을 만드는 AI 업무 에이전트. 단독 설계·구축·검증 사례.
+
+## Profile
+
+- [Profile (English)](https://chaeeunyun.dev/en/profile/): career, stack, roles of interest and the cases behind them
+- [프로필 (한국어)](https://chaeeunyun.dev/profile/): 경력, 기술, 관심 역할과 근거 사례
+
+## Contact
+
+- Email: chaeeunyoon@gmail.com
+- LinkedIn: https://www.linkedin.com/in/chaeeun-yun-8a4510239/
+- GitHub: https://github.com/chaeeunyoon-boop
+
+## Optional
+
+- [Home with live demos (fictional data)](https://chaeeunyun.dev/)
+- [Sitemap](https://chaeeunyun.dev/sitemap.xml)

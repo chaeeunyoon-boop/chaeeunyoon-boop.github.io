@@ -110,7 +110,7 @@ function projectLd(lang, d, url) {
 }
 
 /* ---------- <head> 메타 ---------- */
-function headMeta({ lang, title, desc, canonical, alt, ld, ogType }) {
+function headMeta({ lang, title, desc, canonical, alt, ld, ogType, md }) {
   const out = [
     `<title>${esc(title)}</title>`,
     `<meta name="description" content="${esc(desc)}" />`,
@@ -124,8 +124,9 @@ function headMeta({ lang, title, desc, canonical, alt, ld, ogType }) {
     `<meta property="og:url" content="${esc(canonical)}" />`,
     `<meta property="og:site_name" content="${esc(tx(P.name, lang))} — Portfolio" />`,
     `<meta property="og:locale" content="${lang === "ko" ? "ko_KR" : "en_US"}" />`,
+    md ? `<link rel="alternate" type="text/markdown" href="${esc(md)}" title="${lang === "ko" ? "텍스트 버전 (AI·스크립트용)" : "Text version (for AI and scripts)"}" />` : "",
     ld,
-  ];
+  ].filter(Boolean);
   return out.join("\n");
 }
 
@@ -235,7 +236,7 @@ ${headHtml}
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin />
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css" />
 <link rel="stylesheet" href="${r}styles.css?v=15" />
-<link rel="stylesheet" href="${r}pages.css?v=2" />
+<link rel="stylesheet" href="${r}pages.css?v=3" />
 <link rel="icon" href="${FAVICON}" />
 </head>
 <body class="subpage">
@@ -368,6 +369,7 @@ function buildProject(lang, d) {
     alt: { ko: urls.project("ko", d.slug), en: urls.project("en", d.slug) },
     ld: projectLd(lang, d, urls.project(lang, d.slug)),
     ogType: "article",
+    md: urls.project(lang, d.slug) + "index.md",
   });
   const flow = `<ol class="flowlist">${c.rules.flow.map((f) =>
     `<li${f.gate ? ' class="is-gate"' : ""}><strong>${esc(tx(f.label, lang))}</strong> <span>${esc(tx(f.sub, lang))}</span>${f.gate ? ` <em>${lang === "ko" ? "사람 승인 지점" : "human approval point"}</em>` : ""}</li>`).join("")}</ol>` +
@@ -413,10 +415,11 @@ function buildProject(lang, d) {
     section("section--alt", h2("tech", lab("tech", lang)) + `<ul class="bullets">${d.tech.map((b) => `<li>${esc(tx(b, lang))}</li>`).join("")}</ul>`) +
     section("", h2("results", lab("results", lang)) + results + tests) +
     section("section--alt", h2("limits", lab("limits", lang)) + `<ul class="bullets">${d.limits.map((b) => `<li>${esc(tx(b, lang))}</li>`).join("")}</ul>`) +
-    (d.faq ? section("", h2("faq", lab("faq", lang)) + `<dl class="faq">${d.faq.map((f) => `<div><dt>${esc(tx(f.q, lang))}</dt><dd>${esc(tx(f.a, lang))}</dd></div>`).join("")}</dl>`) : "") +
+    (d.faq ? section("", h2("faq", lab("faq", lang)) + `<div class="faq">${d.faq.map((f) => `<details><summary>${esc(tx(f.q, lang))}</summary><p>${esc(tx(f.a, lang))}</p></details>`).join("")}</div>`) : "") +
     section(d.faq ? "section--alt" : "", h2("evidence", lab("evidence", lang)) + links + `<h3>${esc(lab("related", lang))}</h3>${roles}`) +
     section(d.faq ? "section--contact" : "section--alt section--contact", `<h3>${esc(lab("otherCases", lang))}</h3><ul class="plain">${others}</ul>` +
-      `<p class="subhero__links"><a class="btn" href="${prefix}profile/"><span>${esc(lab("readProfile", lang))}</span>${arrow()}</a></p>`);
+      `<p class="subhero__links"><a class="btn" href="${prefix}profile/"><span>${esc(lab("readProfile", lang))}</span>${arrow()}</a></p>` +
+      `<p class="note textver">${esc(lab("textVersion", lang))}: <a href="index.md">index.md</a> · <a href="${r}llms.txt">llms.txt</a></p>`);
   const rel = (lang === "en" ? "en/" : "") + `projects/${d.slug}/index.html`;
   writeFile(rel, shell({
     lang, depth, headHtml, navActive: "profile",
@@ -426,6 +429,89 @@ function buildProject(lang, d) {
     },
     body,
   }));
+}
+
+/* ---------- AI·스크립트용 텍스트 (사람용 페이지와 같은 사실, 형식만 평문) ---------- */
+const mdList = (items, lang) => items.map((b) => `- ${tx(b, lang)}`).join("\n");
+function caseMd(lang, d) {
+  const c = H.findCase(SITE, d.id);
+  const ko = lang === "ko";
+  const L = (k) => lab(k, lang);
+  const out = [
+    `# ${tx(d.title, lang)}`,
+    "",
+    `> ${tx(d.desc, lang)}`,
+    "",
+    `- ${ko ? "작성자" : "Author"}: ${tx(P.name, lang)} (${P.jobTitle}, ${tx(P.employer, lang)})`,
+    `- ${L("role")}: ${tx(c.role, lang)}`,
+    `- ${ko ? "기간" : "Period"}: ${tx(c.period, lang)}`,
+    `- ${L("status")}: ${tx(d.status, lang)}`,
+    `- ${ko ? "사람용 페이지" : "Human-readable page"}: ${urls.project(lang, d.slug)}`,
+    `- ${L("updated")}: ${P.updated}`,
+    "",
+  ];
+  if (d.answer) out.push(`## ${tx(d.answer.q, lang)}`, "", tx(d.answer.a, lang), "");
+  out.push(`## ${L("problem")}`, "", mdList(c.problem.bullets, lang), "");
+  out.push(`## ${L("contribution")}`, "", mdList(d.contribution, lang), "");
+  out.push(`### ${L("flow")}`, "", c.rules.flow.map((f, i) =>
+    `${i + 1}. ${tx(f.label, lang)}: ${tx(f.sub, lang)}${f.gate ? (ko ? " (사람 승인 지점)" : " (human approval point)") : ""}`).join("\n"), "");
+  out.push(`## ${L("tech")}`, "", mdList(d.tech, lang), "");
+  out.push(`## ${L("results")}`, "",
+    `| ${L("group")} | ${L("before")} | ${L("after")} |`, "| --- | --- | --- |",
+    ...c.impact.metrics.map((m) => `| ${tx(m.label, lang)} | ${tx(m.before, lang)} | ${tx(m.after, lang)} |`), "",
+    tx(d.conditions, lang), "");
+  if (c.impact.note) out.push(tx(c.impact.note, lang), "");
+  if (d.id === "work-agent") {
+    const E = SITE.demos.evidence;
+    out.push(`### ${L("tests")}`, "", tx(E.lead, lang), "",
+      ...E.stats.map((st) => `- ${st.value} ${tx(st.label, lang)} (${tx(st.sub, lang)})`), "", tx(E.note, lang), "");
+  }
+  out.push(`## ${L("limits")}`, "", mdList(d.limits, lang), "");
+  if (d.faq) out.push(`## ${L("faq")}`, "", ...d.faq.flatMap((f) => [`### ${tx(f.q, lang)}`, "", tx(f.a, lang), ""]));
+  out.push(`## ${L("evidence")}`, "", ...d.links.map((l) => `- ${tx(l.label, lang)}: ${BASE}/${l.href.replace("index.html", "")}`), "");
+  out.push("---", "", tx(P.labels.footer, lang), "");
+  return out.join("\n");
+}
+function llmsTxt() {
+  const caseLine = (lang) => (d) => `- [${tx(d.title, lang)}](${urls.project(lang, d.slug)}index.md): ${tx(d.desc, lang)}`;
+  const out = [
+    `# ${P.name.en} (${P.name.ko}) — Portfolio`,
+    "",
+    `> ${tx(P.summary, "en")} ${tx(P.representative, "en")}`,
+    "",
+    `Employer: ${P.employerName}. ${tx(P.roleNote, "en")}`,
+    "",
+    `Facts on this site: ${tx(P.labels.footer, "en")}. The Markdown files below carry the same facts as the human-readable pages, in plain text.`,
+    "",
+    "## Cases (English)",
+    "",
+    ...SITE.caseDetails.map(caseLine("en")),
+    "",
+    "## 사례 (한국어)",
+    "",
+    ...SITE.caseDetails.map(caseLine("ko")),
+    "",
+    "## Profile",
+    "",
+    `- [Profile (English)](${urls.profile("en")}): career, stack, roles of interest and the cases behind them`,
+    `- [프로필 (한국어)](${urls.profile("ko")}): 경력, 기술, 관심 역할과 근거 사례`,
+    "",
+    "## Contact",
+    "",
+    ...SITE.contact.map((c) => `- ${c.key}: ${c.href.replace(/^mailto:/, "")}`),
+    "",
+    "## Optional",
+    "",
+    `- [Home with live demos (fictional data)](${urls.home("ko")})`,
+    `- [Sitemap](${BASE}/sitemap.xml)`,
+    "",
+  ];
+  return out.join("\n");
+}
+function buildTextVersions() {
+  for (const lang of PAGE_LANGS) SITE.caseDetails.forEach((d) =>
+    writeFile((lang === "en" ? "en/" : "") + `projects/${d.slug}/index.md`, caseMd(lang, d)));
+  writeFile("llms.txt", llmsTxt());
 }
 
 /* ---------- sitemap / robots ---------- */
@@ -455,6 +541,7 @@ for (const lang of PAGE_LANGS) {
   SITE.caseDetails.forEach((d) => buildProject(lang, d));
 }
 buildHome("en");
+buildTextVersions();
 buildSitemap();
 
 if (CHECK) {

@@ -128,6 +128,35 @@ for (const lang of ["ko", "en"]) {
 }
 function SITE_T(v, lang) { return ctx.SiteHTML.tx(v, lang); }
 
+/* 3-1. AI·스크립트용 텍스트: 사람용 페이지와 같은 사실 */
+for (const lang of ["ko", "en"]) {
+  for (const d of SITE.caseDetails) {
+    const dir = (lang === "ko" ? "" : "en/") + `projects/${d.slug}/`;
+    const tag = `[${dir}index.md]`;
+    ok(fs.existsSync(path.join(ROOT, dir, "index.md")), `${tag} 있음`);
+    if (!fs.existsSync(path.join(ROOT, dir, "index.md"))) continue;
+    const md = read(dir + "index.md");
+    const c = SITE.cases.find((x) => x.id === d.id);
+    const html = read(dir + "index.html");
+    ok(html.includes(`rel="alternate" type="text/markdown" href="${BASE}/${dir}index.md"`), `${tag} 페이지 head 의 markdown 링크`);
+    ok(/<details><summary>/.test(html) && !/<dl class="faq">/.test(html), `${dir} FAQ 접기`);
+    ok(md.includes(SITE_T(d.title, lang)) && md.includes(SITE_T(d.answer.a, lang)), `${tag} 제목·짧은 답`);
+    for (const f of d.faq) ok(md.includes(SITE_T(f.q, lang)) && md.includes(SITE_T(f.a, lang)), `${tag} FAQ`);
+    for (const b of [...c.problem.bullets, ...d.contribution, ...d.limits]) ok(md.includes(SITE_T(b, lang)), `${tag} 문제·기여·한계`);
+    for (const m of c.impact.metrics) ok(md.includes(SITE_T(m.after, lang)), `${tag} 결과 ${SITE_T(m.after, lang)}`);
+    ok(md.includes(SITE_T(d.conditions, lang)), `${tag} 측정 조건`);
+  }
+}
+const llms = read("llms.txt");
+ok(/^# .+\n\n> .+/.test(llms), "llms.txt 형식 (H1 + 요약)");
+ok(llms.includes(P.jobTitle), "llms.txt 실제 직함");
+for (const m of llms.matchAll(/\((https:\/\/chaeeunyun\.dev\/[^)]*)\)/g)) {
+  const rel = m[1].replace(BASE + "/", "");
+  const f = path.join(ROOT, rel.endsWith("/") || rel === "" ? rel + "index.html" : rel);
+  ok(fs.existsSync(f), `llms.txt 링크 대상 없음: ${m[1]}`);
+}
+ok(!/(\d{2,3}-\d{3,4}-\d{4})/.test(llms), "llms.txt 전화번호 없음");
+
 /* 4. sitemap */
 const sm = read("sitemap.xml");
 const locs = [...sm.matchAll(/<loc>([^<]+)<\/loc>/g)].map((m) => m[1]);

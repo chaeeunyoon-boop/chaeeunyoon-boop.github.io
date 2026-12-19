@@ -1292,6 +1292,7 @@ const SITE = {
       evidence: { ko: "근거 자료", en: "Evidence" },
       answerEyebrow: { ko: "짧은 답", en: "Short answer" },
       faq: { ko: "자주 묻는 질문", en: "Frequently asked questions" },
+      textVersion: { ko: "이 사례의 텍스트 버전 (AI·스크립트용)", en: "Text version of this case (for AI and scripts)" },
       related: { ko: "연결되는 관심 역할", en: "Roles of interest this supports" },
       otherCases: { ko: "다른 사례", en: "Other cases" },
       updated: { ko: "최종 갱신", en: "Last updated" },
